@@ -64,19 +64,48 @@ jobs:
           gh release download windows-1.5.5-4 -R $env:GITHUB_REPOSITORY -p DosbilDestek-Kurulum.exe -O tara\eski-1.5.5.1.exe
           foreach ($f in Get-ChildItem tara) { "=== $($f.Name)"; & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation | Out-Host; "cikis: $LASTEXITCODE" }
           exit 0
-      - name: Kurmayi dene (once eski surum, sonra ustune yeni)
+      - name: Kilitli eski surumun ustune kurmayi dene
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          function Durum($b) { "--- $b"; Get-Item "$env:ProgramFiles\Dosbil\Dosbil.exe" -ErrorAction SilentlyContinue | Select-Object FullName, Length, LastWriteTime | Format-List; Get-Service Dosbil* -ErrorAction SilentlyContinue | Format-Table -Auto Name, Status, StartType; Get-ChildItem "$env:PUBLIC\Desktop", "$env:USERPROFILE\Desktop" -Filter *.lnk -ErrorAction SilentlyContinue | Select-Object FullName | Format-Table -Auto }
-          $p = Start-Process cikti\DosbilDestek-Kurulum.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=kur1.log' -PassThru
-          if (-not $p.WaitForExit(240000)) { "ZAMAN ASIMI"; Get-Content kur1.log -Tail 30; throw "kurulum bitmedi" }
-          "cikis $($p.ExitCode)"; Durum "temiz kurulum"
-          $ilk = Test-Path "$env:ProgramFiles\Dosbil\Dosbil.exe"
-          $p = Start-Process cikti\DosbilDestek-Kurulum.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=kur2.log' -PassThru
-          if (-not $p.WaitForExit(240000)) { "ZAMAN ASIMI"; Get-Content kur2.log -Tail 30; throw "ustune kurulum bitmedi" }
-          "cikis $($p.ExitCode)"; Durum "ustune kurulum"
-          if (-not $ilk -or -not (Test-Path "$env:ProgramFiles\Dosbil\Dosbil.exe")) { Get-Content kur1.log -Tail 40; throw "program kurulmadi" }
-          if (-not (Get-Service Dosbil* | Where-Object Status -eq Running)) { throw "servis calismiyor" }
+          $h = "$env:ProgramFiles\Dosbil\Dosbil.exe"
+          $yeni = (Get-FileHash "$env:KAYNAK\Dosbil.exe").Hash
+          function Durum($b) {
+            $x = if (Test-Path $h) { (Get-FileHash $h).Hash } else { 'YOK' }
+            $s = (Get-Service Dosbil -ErrorAction SilentlyContinue).Status
+            Write-Host "--- $b | yeni exe: $($x -eq $yeni) | servis: $s | kayit: $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Dosbil -ErrorAction SilentlyContinue).DisplayVersion)"
+          }
+          function Kilitle($sn) {
+            $pp = Start-Process pwsh -ArgumentList '-NoProfile','-Command',"`$f=[IO.File]::Open('$h','Open','Read','Read'); New-Item kilit.txt -Force | Out-Null; Start-Sleep $sn; `$f.Close()" -PassThru
+            while (-not (Test-Path kilit.txt)) { Start-Sleep -Milliseconds 200 }
+            Remove-Item kilit.txt
+            $pp
+          }
+          function Kur($dosya, $arg, $sn) {
+            $p = if ($arg) { Start-Process $dosya -ArgumentList $arg -PassThru } else { Start-Process $dosya -PassThru }
+            $null = $p.Handle
+            $bitti = $p.WaitForExit($sn * 1000)
+            Write-Host "$dosya bitti: $bitti cikis: $(if ($bitti) { $p.ExitCode })"
+            if (-not $bitti) { taskkill /F /T /PID $p.Id | Out-Host }
+            $bitti
+          }
+          gh release download windows-1.5.5-3 -R $env:GITHUB_REPOSITORY -p DosbilDestek-Kurulum.exe -O eski.exe
+          gh release download deneme -R $env:GITHUB_REPOSITORY -p DosbilDestek-Kurulum-Deneme.exe -O onceki.exe
+          $null = Kur .\eski.exe $null 200; Durum '1) eski 1.5.5.0'
+          $l = Kilitle 90
+          $null = Kur .\onceki.exe @('/VERYSILENT','/SUPPRESSMSGBOXES') 80; Durum '2) onceki paket, exe kilitli'
+          $l.WaitForExit()
+          $l = Kilitle 12
+          $ok = Kur .\cikti\DosbilDestek-Kurulum.exe @('/LOG=kur1.log') 200; Start-Sleep 5; Durum '3) duzeltilmis paket, exe 12 sn kilitli, cift tiklama gibi'
+          Get-Content kur1.log | Select-String 'kilitli|serbest|Tur |sc.exe'
+          Get-Process Dosbil -ErrorAction SilentlyContinue | Format-Table Id, Path
+          if (-not $ok) { throw 'pencere bekledi ya da bitmedi' }
+          if ((Get-FileHash $h).Hash -ne $yeni) { throw 'eski exe kaldi' }
+          if ((Get-Service Dosbil).Status -ne 'Running') { throw 'servis yok' }
+          & $h --uninstall; Start-Sleep 15; Get-Process Dosbil -ErrorAction SilentlyContinue | Stop-Process -Force
+          $ok = Kur .\cikti\DosbilDestek-Kurulum.exe @('/LOG=kur2.log') 200; Start-Sleep 5; Durum '4) kaldirdiktan sonra kurulum'
+          if (-not $ok -or (Get-FileHash $h).Hash -ne $yeni -or (Get-Service Dosbil).Status -ne 'Running') { throw 'temiz kurulum olmadi' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
