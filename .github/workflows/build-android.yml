@@ -569,6 +569,10 @@ jobs:
               f.write(text)
           print(f"applicationId -> {app_id} (namespace kept as com.carriez.flutter_hbb)")
 
+      - name: Guncelleme kontrolu bizim linkimize baksin (dosbilGuncelleme)
+        shell: bash
+        run: python3 "$RUNNER_TEMP/dosbil/patches/dosbilGuncelleme.py" android
+
       - name: change download link to custom
         if: env.downloadLink != 'https://rustdesk.com/download'
         continue-on-error: true
@@ -844,7 +848,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-${{ env.VERSION }}-${{ github.run_number }}
-          name: ${{ env.filename }} Android ${{ env.VERSION }} (#${{ github.run_number }})
+          name: ${{ env.filename }} Android ${{ env.DOSBIL_SURUM }} (#${{ github.run_number }})
           body: "RustDesk ${{ env.VERSION }} tabanli ozel Android istemci (arm64). Sunucu: ${{ env.server }}"
           files: ./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}.apk
 
@@ -864,3 +868,16 @@ jobs:
           make_latest: true
           overwrite_files: true
           files: ./signed-apk/DosbilDestek.apk
+
+      - name: Surum bilgisini yayinla (Guncelle butonu bunu okur)
+        if: ${{ inputs.release && steps.signcheck.outputs.sign_enabled == 'true' && env.RELEASE_TOKEN != '' && matrix.job.arch == 'aarch64' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: onselozden/Dosbil-Destek-Indir
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: guncel
+          name: Dosbil Uzaktan Destek (guncel)
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: dosbil-surum/surum-android.json

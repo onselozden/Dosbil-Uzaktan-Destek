@@ -21,6 +21,10 @@ Bu dosyalardan birini değiştir, commit et ve yeniden derle.
 
 RustDesk sürümü `ayarlar.json` içindeki `version` alanından okunur. Çalıştırırken başka bir sürüm de yazabilirsin.
 
+## Sürüm numarası ve Güncelle butonu
+
+Sürüm `RustDesk sürümü.bizim numaramız` biçimindedir (örnek `1.5.5.0`). Son rakam her yayında kendiliğinden artar, RustDesk sürümü değişince 0'dan başlar. Program açılınca Dosbil-Destek-Indir'deki sürüm dosyasına bakar; yayında daha yeni bir derleme varsa **Güncelle** butonu çıkar ve sabit indirme linkini açar.
+
 ## Kaynak
 
 Workflow ve yamalar [bryangerlach/rdgen](https://github.com/bryangerlach/rdgen) projesinden alındı (GPL-3.0).

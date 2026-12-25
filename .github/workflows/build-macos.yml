@@ -205,6 +205,10 @@ jobs:
         sed -i -e "s|rustdesk.com|${{ env.urlLink }}|" ./res/msi/Package/License.rtf
 
         '
+    - name: Guncelleme kontrolu bizim linkimize baksin (dosbilGuncelleme)
+      shell: bash
+      run: python3 "$RUNNER_TEMP/dosbil/patches/dosbilGuncelleme.py" macos
+
     - name: change download link to custom
       if: env.downloadLink != 'https://rustdesk.com/download'
       continue-on-error: true
@@ -425,6 +429,19 @@ jobs:
         make_latest: true
         overwrite_files: true
         files: SignOutput/DosbilDestek-macOS.dmg
+
+    - name: Surum bilgisini yayinla (Guncelle butonu bunu okur)
+      if: ${{ inputs.release && env.RELEASE_TOKEN != '' }}
+      uses: softprops/action-gh-release@v2
+      with:
+        repository: ${{ env.PUBLIC_REPO }}
+        token: ${{ secrets.RELEASE_TOKEN }}
+        tag_name: guncel
+        name: Dosbil Uzaktan Destek (guncel)
+        make_latest: true
+        overwrite_files: true
+        fail_on_unmatched_files: true
+        files: dosbil-surum/surum-macos.json
     strategy:
       fail-fast: false
       matrix:
