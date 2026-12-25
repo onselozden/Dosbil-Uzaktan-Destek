@@ -1,0 +1,27 @@
+name: Android APK'yi sabit linke yayinla (tek seferlik)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Son Android release'ini indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list -R ${{ github.repository }} --limit 50 --json tagName --jq '[.[]|select(.tagName|startswith("android-"))][0].tagName')
+          echo "Etiket: $TAG"
+          gh release download "$TAG" -R ${{ github.repository }} -p '*.apk' -D ./apk
+          cp ./apk/*.apk ./DosbilDestek.apk
+          ls -l ./DosbilDestek.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: onselozden/Dosbil-Destek-Indir
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: guncel
+          name: Dosbil Uzaktan Destek (guncel)
+          make_latest: true
+          overwrite_files: true
+          files: ./DosbilDestek.apk

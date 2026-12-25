@@ -1,0 +1,866 @@
+name: Android Derle
+run-name: Dosbil Uzaktan Destek - Android
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'RustDesk surumu (bos = ayarlardaki; latest = en son)'
+        required: false
+        default: ''
+        type: string
+      app_version:
+        description: 'Ozel uygulama surumu (istege bagli)'
+        required: false
+        default: ''
+        type: string
+      release:
+        description: 'Releases sayfasina da yukle'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TOKEN: "${{ secrets.RELEASE_TOKEN }}"
+  SCITER_RUST_VERSION: "1.75" # https://github.com/rustdesk/rustdesk/discussions/7503, also 1.78 has ABI change which causes our sciter version not working, https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
+  RUST_VERSION: "1.75" # sciter failed on m1 with 1.78 because of https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
+  CARGO_NDK_VERSION: "3.1.2"
+  SCITER_ARMV7_CMAKE_VERSION: "3.29.7"
+  SCITER_NASM_DEBVERSION: "2.14-1"
+  LLVM_VERSION: "15.0.6"
+  FLUTTER_VERSION: "3.24.5"
+  ANDROID_FLUTTER_VERSION: "3.24.5" 
+  # for arm64 linux because official Dart SDK does not work
+  FLUTTER_ELINUX_VERSION: "3.16.9"
+  VCPKG_BINARY_SOURCES: "clear"
+  # vcpkg: RustDesk 1.4.5 CI ile ayni
+  VCPKG_COMMIT_ID: "120deac3062162151622ca4860575a33844ba10b"
+  ARMV7_VCPKG_COMMIT_ID: "6f29f12e82a8293156836ad81cc9bf5af41fe836"
+  NDK_VERSION: "r27c"
+  #signing keys env variable checks
+  ANDROID_SIGNING_KEY: "${{ secrets.ANDROID_SIGNING_KEY }}"
+  MACOS_P12_BASE64: "${{ secrets.MACOS_P12_BASE64 }}"
+  UPLOAD_ARTIFACT: 'true'
+  SIGN_BASE_URL: "${{ secrets.SIGN_BASE_URL }}"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        shell: bash
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V=$(python3 -c "import json;print(json.load(open('config/ayarlar.json')).get('version','1.4.5'))"); fi
+          if [ -z "$V" ] || [ "$V" = "latest" ]; then
+            V=$(git ls-remote --tags https://github.com/rustdesk/rustdesk | grep -oE 'refs/tags/[0-9]+\.[0-9]+\.[0-9]+$' | sed 's|refs/tags/||' | sort -V | tail -1)
+            echo "En son RustDesk surumu: $V"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  generate-bridge-linux:
+    needs: prepare
+    uses: ./.github/workflows/bridge.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+
+  build-rustdesk-android:
+    needs: [prepare, generate-bridge-linux]
+    name: build rustdesk android apk ${{ matrix.job.target }}
+    runs-on: ${{ matrix.job.os }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - {
+              arch: aarch64,
+              target: aarch64-linux-android,
+              os: ubuntu-24.04,
+              reltype: release,
+              suffix: "",
+            }
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        
+      - name: Load config
+        uses: ./.github/actions/load-config
+
+      - name: Copy repo files aside
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/dosbil"
+          cp -r .github/patches assets signing "$RUNNER_TEMP/dosbil/"
+
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Export GitHub Actions cache environment variables
+        uses: actions/github-script@v9
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+               clang \
+               cmake \
+               curl \
+               gcc-multilib \
+               git \
+               g++ \
+               g++-multilib \
+               imagemagick \
+               libayatana-appindicator3-dev \
+               libasound2-dev \
+               libc6-dev \
+               libclang-dev \
+               libunwind-dev \
+               libgstreamer1.0-dev \
+               libgstreamer-plugins-base1.0-dev \
+               libgtk-3-dev \
+               libpam0g-dev \
+               libpulse-dev \
+               libva-dev \
+               libvdpau-dev \
+               libxcb-randr0-dev \
+               libxcb-shape0-dev \
+               libxcb-xfixes0-dev \
+               libxdo-dev \
+               libxfixes-dev \
+               llvm-dev \
+               nasm \
+               ninja-build \
+               openjdk-17-jdk-headless \
+               pkg-config \
+               tree \
+               wget
+
+      - name: Install dependencies
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y potrace
+
+      - name: Checkout source code
+        if: ${{ env.VERSION != 'master' }}
+        uses: actions/checkout@v7
+        with:
+          repository: rustdesk/rustdesk
+          ref: refs/tags/${{ env.VERSION }}
+          submodules: recursive
+       
+      - name: Checkout source code
+        if: ${{ env.VERSION == 'master' }}
+        uses: actions/checkout@v7
+        with:
+          repository: rustdesk/rustdesk
+          submodules: recursive
+
+      - name: RustDesk surumunun kendi ayarlarini al
+        shell: bash
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          keys = ['ANDROID_FLUTTER_VERSION', 'FLUTTER_VERSION', 'VCPKG_COMMIT_ID', 'RUST_VERSION', 'NDK_VERSION', 'CARGO_NDK_VERSION', 'LLVM_VERSION']
+          txt = open(".github/workflows/flutter-build.yml", encoding="utf-8").read()
+          m = re.search(r"^env:\n((?:[ \t]+.*\n|\s*\n)+)", txt, re.M)
+          out = []
+          if m:
+              for line in m.group(1).splitlines():
+                  mm = re.match(r'\s+([A-Z_]+):\s*"?([^"#\s]+)"?', line)
+                  if mm and mm.group(1) in keys:
+                      out.append(f"{mm.group(1)}={mm.group(2)}")
+          print("\n".join(out) or "ayar bulunamadi, varsayilanlar kullaniliyor")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              for o in out: f.write(o + "\n")
+          PYEOF
+
+      - name: Set custom app version
+        continue-on-error: true
+        if: ${{ inputs.app_version != '' }}
+        shell: bash
+        run: |
+          sed -i -e 's|^version = ".*"|version = "${{ inputs.app_version }}"|' ./Cargo.toml
+          sed -i '/name = "rustdesk"/ {n; s/version = ".*"/version = "${{ inputs.app_version }}"/}' ./Cargo.lock
+          grep '^version = ' ./Cargo.toml
+
+      - name: Apply allow_custom_update patch
+        continue-on-error: true
+        if: ${{ env.update_public_key != '' }}
+        shell: bash
+        run: |
+          cp "${{ runner.temp }}/dosbil/patches/allow_custom_update.py" allow_custom_update.py
+          python3 allow_custom_update.py \
+            --rustdesk-root . \
+            --update-url "${{ env.downloadLink}}/api/version/latest" \
+            --ed25519-public-key "${{ env.update_public_key }}"
+
+      - name: Patch Android Manifest and Gradle for AGP 8+
+        run: |
+          MANIFEST_PATH="flutter/android/app/src/main/AndroidManifest.xml"
+          BUILD_GRADLE_PATH="flutter/android/app/build.gradle"
+
+          echo "Removing package attribute from AndroidManifest.xml..."
+          # This uses sed to safely strip out package="com.carriez.flutter_hbb"
+          sed -i 's/package="com.carriez.flutter_hbb"//g' "$MANIFEST_PATH"
+
+          echo "Ensuring namespace is set in build.gradle..."
+          # This checks if 'namespace' already exists; if not, it injects it under the android { block
+          if ! grep -q "namespace" "$BUILD_GRADLE_PATH"; then
+            sed -i '/android {/a \    namespace "com.carriez.flutter_hbb"' "$BUILD_GRADLE_PATH"
+            echo "Namespace injected successfully."
+          else
+            echo "Namespace already exists in build.gradle."
+          fi
+
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.ANDROID_FLUTTER_VERSION }}
+
+      - name: Patch flutter
+        continue-on-error: true
+        run: |
+          cd $(dirname $(dirname $(which flutter)))
+          [[ "3.24.5" == ${{env.ANDROID_FLUTTER_VERSION}} ]] && git apply "${{ runner.temp }}/dosbil/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+  
+
+      - uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+
+      - name: Restore vcpkg installed cache
+        uses: actions/cache@v6
+        with:
+          path: /opt/artifacts/vcpkg/installed
+          key: vcpkg-android-${{ env.VCPKG_COMMIT_ID }}-${{ matrix.job.target }}
+          restore-keys: |
+            vcpkg-android-${{ env.VCPKG_COMMIT_ID }}-
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: /opt/artifacts/vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: false
+
+      - name: Install vcpkg dependencies
+        run: |
+          case ${{ matrix.job.target }} in
+            aarch64-linux-android)
+              ANDROID_TARGET=arm64-v8a
+            ;;
+            armv7-linux-androideabi)
+              ANDROID_TARGET=armeabi-v7a
+            ;;
+            x86_64-linux-android)
+              ANDROID_TARGET=x86_64
+            ;;
+            i686-linux-android)
+              ANDROID_TARGET=x86
+            ;;
+          esac
+          if ! ./flutter/build_android_deps.sh "${ANDROID_TARGET}"; then
+            find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
+              echo "$_1:"
+              echo "======"
+              cat "$_1"
+              echo "======"
+              echo ""
+            done
+            exit 1
+          fi
+        shell: bash
+
+      - name: Save vcpkg installed cache
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: /opt/artifacts/vcpkg/installed
+          key: vcpkg-android-${{ env.VCPKG_COMMIT_ID }}-${{ matrix.job.target }}
+        
+      - name: Restore bridge files
+        uses: actions/download-artifact@master
+        with:
+          name: bridge-artifact
+          path: ./
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: "rustfmt"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: rustdesk-lib-cache-android # TODO: drop '-android' part after caches are invalidated
+          key: ${{ matrix.job.target }}
+
+      ###########################################################echo "${{ env.iconbase64 }}" | base64 -d > ./res/icon.png
+      - name: icon stuff
+        if: ${{ env.has_icon == 'true' }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 15
+          shell: bash
+          command: |
+            mv ./res/icon.ico ./res/icon.ico.bak
+            mv ./res/icon.png ./res/icon.png.bak
+            mv ./res/tray-icon.ico ./res/tray-icon.ico.bak
+            cp "${{ runner.temp }}/dosbil/assets/icon.png" ./res/icon.png
+            mv ./res/32x32.png ./res/32x32.png.bak
+            mv ./res/64x64.png ./res/64x64.png.bak
+            mv ./res/128x128.png ./res/128x128.png.bak
+            mv ./res/128x128@2x.png ./res/128x128@2x.png.bak
+            convert ./res/icon.png -define icon:auto-resize=256,64,48,32,16 ./res/icon.ico
+            convert ./res/icon.png -define icon:auto-resize=256,64,48,32,16 ./res/tray-icon.ico
+            cp ./res/icon.ico ./res/tray-icon.ico
+            convert ./res/icon.png -resize 32x32 ./res/32x32.png
+            convert ./res/icon.png -resize 64x64 ./res/64x64.png
+            convert ./res/icon.png -resize 128x128 ./res/128x128.png
+            convert ./res/128x128.png -resize 200% ./res/128x128@2x.png
+            # Android only shows the inner 72dp of an adaptive icon's 108dp
+            # foreground layer: the launcher mask crops the outer sixth on each
+            # side. Using the full-bleed icon as the foreground makes the app
+            # icon look zoomed in with its edges cut off, so bake the safe-zone
+            # padding into the foreground image here. (adaptive_icon_foreground_
+            # inset would do this, but it only exists in flutter_launcher_icons
+            # 0.14+ and rustdesk pins ^0.13.1, which silently ignores the key.)
+            # 432px is the xxxhdpi foreground size flutter_launcher_icons
+            # generates; working at that size avoids an upscaled, blurry icon.
+            convert ./res/icon.png -resize 288x288 -background none -gravity center -extent 432x432 ./res/icon_foreground.png
+            sed -i '/android: true/a \ \ adaptive_icon_background: "#ffffff"' ./flutter/pubspec.yaml
+            sed -i '/adaptive_icon_background/a \ \ adaptive_icon_foreground: "../res/icon_foreground.png"' ./flutter/pubspec.yaml
+            sed -i '/ic_launcher_background/d' ./flutter/android/app/src/main/res/values/colors.xml
+
+      - name: set server, serverPort, key, and apiserver
+        continue-on-error: true
+        shell: bash
+        env:
+          SERVER_DOMAIN: ${{ env.server }}
+          SERVER_PORT_INPUT: ${{ env.serverPort }}
+          SERVER_KEY: ${{ env.key }}
+          API_SERVER: ${{ env.apiServer }}
+        run: |
+          # Pass secrets via bash env vars to avoid quoting issues
+          if [ ! -f "./libs/hbb_common/src/config.rs" ]; then
+            echo "Error: config.rs not found!"
+            exit 1
+          fi
+          if [ ! -f "./src/common.rs" ]; then
+            echo "Error: common.rs not found!"
+            exit 1
+          fi
+
+          # Port must be a number; views.py defaults it to 21116
+          if ! [[ "$SERVER_PORT_INPUT" =~ ^[0-9]+$ ]]; then
+            echo "Error: serverPort must be a number, got: '$SERVER_PORT_INPUT'"
+            exit 1
+          fi
+
+          # Derive the port block from the rendezvous port
+          # (defaults 21116/21117/21118/21119)
+          SERVER_PORT=$SERVER_PORT_INPUT
+          RELAY_PORT=$((SERVER_PORT + 1))
+          WS_RENDEZVOUS_PORT=$((RELAY_PORT + 1))
+          WS_RELAY_PORT=$((WS_RENDEZVOUS_PORT + 1))
+
+          echo "Setting server: $SERVER_DOMAIN"
+          echo "Setting ports: $SERVER_PORT, $RELAY_PORT, $WS_RENDEZVOUS_PORT, $WS_RELAY_PORT"
+
+          sed -i -e "s|rs-ny.rustdesk.com|$SERVER_DOMAIN|" ./libs/hbb_common/src/config.rs
+
+          # Match on numeric value so the step is independent of defaults
+          sed -i -e "s|pub const RENDEZVOUS_PORT: i32 = [0-9][0-9]*;|pub const RENDEZVOUS_PORT: i32 = $SERVER_PORT;|" ./libs/hbb_common/src/config.rs
+          sed -i -e "s|pub const RELAY_PORT: i32 = [0-9][0-9]*;|pub const RELAY_PORT: i32 = $RELAY_PORT;|" ./libs/hbb_common/src/config.rs
+          sed -i -e "s|pub const WS_RENDEZVOUS_PORT: i32 = [0-9][0-9]*;|pub const WS_RENDEZVOUS_PORT: i32 = $WS_RENDEZVOUS_PORT;|" ./libs/hbb_common/src/config.rs
+          sed -i -e "s|pub const WS_RELAY_PORT: i32 = [0-9][0-9]*;|pub const WS_RELAY_PORT: i32 = $WS_RELAY_PORT;|" ./libs/hbb_common/src/config.rs
+
+          sed -i -e "s|OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=|$SERVER_KEY|" ./libs/hbb_common/src/config.rs
+          sed -i -e "s|https://admin.rustdesk.com|$API_SERVER|" ./src/common.rs
+
+          echo "=== Verification ==="
+          grep -nE "RENDEZVOUS_PORT|RELAY_PORT|WS_" ./libs/hbb_common/src/config.rs
+          # ./flutter/pubspec.yaml
+          #sed -i '/intl:/a \ \ archive: ^3.6.1' ./flutter/pubspec.yaml
+          
+      - name: change appname to custom
+        if: env.appname != 'rustdesk'
+        continue-on-error: true
+        shell: bash
+        run: |
+          sed -i -e 's|description = "RustDesk Remote Desktop"|description = "${{ env.appname }}"|' ./Cargo.toml
+          sed -i -e 's|ProductName = "RustDesk"|ProductName = "${{ env.appname }}"|' ./Cargo.toml
+          sed -i -e 's|FileDescription = "RustDesk Remote Desktop"|FileDescription = "${{ env.appname }}"|' ./Cargo.toml
+          sed -i -e 's|OriginalFilename = "rustdesk.exe"|OriginalFilename = "${{ env.appname }}.exe"|' ./Cargo.toml
+          sed -i 's|name = "RustDesk"|name = "${{ env.appname }}"|' ./Cargo.toml
+          sed -i -e 's|description = "RustDesk Remote Desktop"|description = "${{ env.appname }}"|' ./libs/portable/Cargo.toml
+          sed -i -e 's|ProductName = "RustDesk"|ProductName = "${{ env.appname }}"|' ./libs/portable/Cargo.toml
+          sed -i -e 's|FileDescription = "RustDesk Remote Desktop"|FileDescription = "${{ env.appname }}"|' ./libs/portable/Cargo.toml
+          sed -i -e 's|OriginalFilename = "rustdesk.exe"|OriginalFilename = "${{ env.appname }}.exe"|' ./libs/portable/Cargo.toml
+          sed -i -e 's|const APP_PREFIX: \&str = "rustdesk";|const APP_PREFIX: \&str = "${{ env.appname }}";|' ./libs/portable/src/main.rs
+          find ./src/lang -name "*.rs" -exec sed -i -e 's|RustDesk|${{ env.appname }}|' {} \;
+          sed -i -e 's|RustDesk|${{ env.appname }}|' ./flutter/android/app/src/main/res/values/strings.xml
+          sed -i -e "s|title: 'RustDesk'|title: '${{ env.appname }}'|" ./flutter/lib/main.dart
+          sed -i -e "s|return 'RustDesk';|return '${{ env.appname }}';|" ./flutter/lib/web/bridge.dart
+          sed -i 's|RustDesk is Open|${{ env.appname }} is Open|' ./flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/BootReceiver.kt
+          sed -i 's|Show Rustdesk|Show ${{ env.appname }}|' ./flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/FloatingWindowService.kt
+          sed -i 's|"RustDesk"|"${{ env.appname }}"|' ./flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt
+          sed -i 's|"RustDesk Service|"${{ env.appname }} Service|' ./flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt
+          sed -i 's|RustDesk|${{ env.appname }}|' ./flutter/lib/main.dart
+          sed -i 's|"RustDesk"|"${{ env.appname }}"|' ./flutter/lib/desktop/widgets/tabbar_widget.dart
+          sed -i 's|"RustDesk"|"${{ env.appname }}"|' ./libs/hbb_common/src/config.rs
+          sed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./flutter/lib/desktop/pages/desktop_setting_page.dart
+          sed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./Cargo.toml
+          sed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./libs/portable/Cargo.toml
+          sed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./src/main.rs
+          sed -i -e 's|Purslane Ltd.|${{ env.compname }}|' ./flutter/lib/desktop/pages/desktop_setting_page.dart
+          sed -i -e 's|Purslane Ltd.|${{ env.compname }}|' ./Cargo.toml
+          sed -i -e 's|Purslane Ltd.|${{ env.compname }}|' ./libs/portable/Cargo.toml
+          sed -i -e 's|Purslane Ltd|${{ env.compname }}|' ./src/main.rs
+
+      # The Android launcher and the package installer show the name from
+      # <application android:label>. The old sed matched the literal
+      # android:label="RustDesk" text, so any upstream change to that line turns
+      # the patch into a silent no-op and the app keeps installing as
+      # "RustDesk". Set the attribute itself and print the result, so a missed
+      # patch is visible in the log instead of shipping.
+      - name: change Android app label to custom
+        if: env.appname != '' && env.appname != 'rustdesk'
+        shell: python
+        run: |
+          import os
+          import re
+          import sys
+
+          path = "flutter/android/app/src/main/AndroidManifest.xml"
+          app_name = os.environ.get("appname", "").strip()
+          if not app_name or app_name.lower() == "rustdesk":
+              print("::error::no custom app name to apply to the Android label")
+              sys.exit(1)
+
+          with open(path, encoding="utf-8") as f:
+              text = f.read()
+
+          match = re.search(r"<application\b[^>]*>", text)
+          if not match:
+              print(f"::error::no <application> element in {path}")
+              sys.exit(1)
+          tag = match.group(0)
+          if "android:label=" in tag:
+              tag = re.sub(
+                  r'android:label="[^"]*"',
+                  lambda m: f'android:label="{app_name}"',
+                  tag,
+                  count=1,
+              )
+          else:
+              tag = tag.replace(
+                  "<application",
+                  f'<application\n        android:label="{app_name}"',
+                  1,
+              )
+          text = text[: match.start()] + tag + text[match.end() :]
+
+          # The accessibility service shows its own label in Android Settings.
+          text = re.sub(
+              r'(<service\b[^>]*android:name="\.InputService"[^>]*?)'
+              r'android:label="[^"]*"',
+              lambda m: f'{m.group(1)}android:label="{app_name} Input"',
+              text,
+              count=1,
+          )
+
+          with open(path, "w", encoding="utf-8", newline="") as f:
+              f.write(text)
+
+          print(f"Android app label -> {app_name}")
+          for line in text.splitlines():
+              if "android:label=" in line:
+                  print("  " + line.strip())
+
+      - name: change url to custom
+        if: env.urlLink != 'https://rustdesk.com'
+        continue-on-error: true
+        shell: bash
+        run: |  
+          sed -i -e 's|Homepage: https://rustdesk.com|Homepage: ${{ env.urlLink }}|' ./build.py
+          sed -i -e "s|launchUrl(Uri.parse('https://rustdesk.com'));|launchUrl(Uri.parse('${{ env.urlLink }}'));|" ./flutter/lib/common.dart
+          sed -i -e "s|launchUrlString('https://rustdesk.com');|launchUrlString('${{ env.urlLink }}');|" ./flutter/lib/desktop/pages/desktop_setting_page.dart
+          sed -i -e "s|launchUrlString('https://rustdesk.com/privacy.html')|launchUrlString('${{ env.urlLink }}/privacy.html')|" ./flutter/lib/desktop/pages/desktop_setting_page.dart
+          sed -i -e "s|const url = 'https://rustdesk.com/';|const url = '${{ env.urlLink }}';|" ./flutter/lib/mobile/pages/settings_page.dart
+          sed -i -e "s|launchUrlString('https://rustdesk.com/privacy.html')|launchUrlString('${{ env.urlLink }}/privacy.html')|" ./flutter/lib/mobile/pages/settings_page.dart
+          sed -i -e "s|child: Text('rustdesk.com',|child: Text('${{ env.urlLink }}',|" ./flutter/lib/mobile/pages/settings_page.dart
+          sed -i -e "s|https://rustdesk.com/privacy.html|${{ env.urlLink }}/privacy.html|" ./flutter/lib/desktop/pages/install_page.dart
+
+      # Android never file-reads custom_.txt — the config must be handed to the
+      # native side. Both the server (Kotlin FFI.startServer) and the FFI init
+      # (Dart main_init) pass "" by default; embed the base64 config there so
+      # read_custom_client() runs and presets the password + permissions.
+      - name: Embed custom config for Android
+        shell: bash
+        run: |
+          KOTLIN=./flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/MainService.kt
+          DART=./flutter/lib/models/native_model.dart
+          sed -i -E "s|FFI\.startServer\(configPath, (homePath, )?\"\"\)|FFI.startServer(configPath, \1\"${{ env.custom }}\")|" "$KOTLIN"
+          sed -i "s|customClientConfig: '',|customClientConfig: '${{ env.custom }}',|" "$DART"
+          echo "--- verify ---"
+          grep -n 'FFI.startServer(configPath' "$KOTLIN" | sed 's/\(.\{80\}\).*/\1.../'
+          grep -n 'customClientConfig:' "$DART" | sed 's/\(.\{80\}\).*/\1.../'
+
+      - name: change app id to custom
+        if: env.androidappid != '' && env.androidappid != 'com.carriez.flutter_hbb'
+        shell: python
+        run: |
+          import os
+          import re
+          import sys
+
+          path = "flutter/android/app/build.gradle"
+          app_id = os.environ.get("androidappid", "").strip()
+
+          # Android application IDs: at least two segments, each starting with
+          # a letter. This is also what keeps the value safe to write to Gradle.
+          if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+", app_id):
+              print(f"::error::invalid Android app id: {app_id!r}")
+              sys.exit(1)
+
+          with open(path, encoding="utf-8") as f:
+              text = f.read()
+
+          # Change ONLY applicationId (the installed identity). The namespace
+          # must stay com.carriez.flutter_hbb: that is where the Kotlin sources
+          # (and their unqualified R references) live, so retargeting it breaks
+          # the build with "Unresolved reference: R".
+          pattern = r'(?m)^(\s*applicationId\s+)["\x27]com\.carriez\.flutter_hbb["\x27]'
+          text, count = re.subn(pattern, lambda m: m.group(1) + f'"{app_id}"', text)
+          if count != 1:
+              print(f"::error::expected one applicationId line in {path}, replaced {count}")
+              sys.exit(1)
+
+          if not re.search(r'(?m)^\s*namespace\s+"com\.carriez\.flutter_hbb"', text):
+              print(f"::error::namespace in {path} is not com.carriez.flutter_hbb")
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8", newline="") as f:
+              f.write(text)
+          print(f"applicationId -> {app_id} (namespace kept as com.carriez.flutter_hbb)")
+
+      - name: change download link to custom
+        if: env.downloadLink != 'https://rustdesk.com/download'
+        continue-on-error: true
+        shell: bash
+        run: |
+          sed -i -e 's|https://rustdesk.com/download|${{ env.downloadLink }}|' ./flutter/lib/desktop/pages/desktop_home_page.dart
+          sed -i -e 's|https://rustdesk.com/download|${{ env.downloadLink }}|' ./flutter/lib/mobile/pages/connection_page.dart
+          sed -i -e 's|https://rustdesk.com/download|${{ env.downloadLink }}|' ./src/ui/index.tis
+
+      - name: allow custom.txt
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 15
+          shell: bash
+          command: |
+            cp "${{ runner.temp }}/dosbil/patches/allowCustom.py" allowCustom.py
+            python allowCustom.py
+            cp "${{ runner.temp }}/dosbil/patches/forcePresetPassword.py" forcePresetPassword.py
+            python forcePresetPassword.py
+            cp "${{ runner.temp }}/dosbil/patches/removeSetupServerTip.diff" removeSetupServerTip.diff
+            git apply removeSetupServerTip.diff
+            echo -n '${{ env.custom }}' > ./custom_.txt
+
+      - name: apply theme colors
+        shell: bash
+        run: |
+          cp "${{ runner.temp }}/dosbil/patches/themeColors.py" themeColors.py
+          python themeColors.py
+
+      - name: Remove scam alert on Android
+        shell: bash
+        run: |
+          sed -i 's/bind.mainGetLocalOption(key:\s*"show-scam-warning")/"N"/g' ./flutter/lib/mobile/pages/server_page.dart
+
+      - name: fix connection delay
+        continue-on-error: true
+        if: ${{ env.delayFix == 'true' }}
+        shell: bash
+        run: |
+          # Skip the optional secure_tcp handshake to the rendezvous server.
+          # The open-source rustdesk-server never sends KeyExchange, so when an
+          # access_token is set (third-party API login) the client waits for
+          # READ_TIMEOUT and fails with:
+          # "Failed to secure tcp: deadline has elapsed: Please try later(0)".
+          # Matches DVForge's delay fix. Safe on 1.4.x-1.5.x/master: the only
+          # !key.is_empty() occurrences in client.rs are the two secure_tcp gates.
+          sed -i -e 's|!key.is_empty()|false|' ./src/client.rs
+          grep -n "key.is_empty()" ./src/client.rs || true
+
+      - name: use X for offline display instead of orange circle
+        if: env.xOffline == 'true'
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 15
+          shell: bash
+          command: |
+            cp "${{ runner.temp }}/dosbil/patches/xoffline.py" xoffline.py
+            python xoffline.py
+
+      - name: hide-cm
+        if: env.hidecm == 'true'
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 15
+          shell: bash
+          continue_on_error: true
+          command: |
+            cp "${{ runner.temp }}/dosbil/patches/hidecm.diff" hidecm.diff
+            git apply hidecm.diff
+
+      - name: removeNewVersionNotif
+        continue-on-error: true
+        if: env.removeNewVersionNotif == 'true'
+        run: | 
+          sed -i -e 's|updateUrl.isNotEmpty|false|' ./flutter/lib/desktop/pages/desktop_home_page.dart
+          #sed -i '/let (request, url) =/,/Ok(())/{/Ok(())/!d}' ./src/common.rs
+
+      - name: replace flutter icons
+        if: ${{ env.has_icon == 'true' }}
+        run: |
+          pushd ./flutter
+          flutter pub get
+          dart run flutter_launcher_icons
+          popd
+          sed -i '/ic_launcher_background/d' ./flutter/android/app/src/main/res/values/colors.xml
+      ##########################################################
+
+      - name: Build rustdesk lib
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          rustup target add ${{ matrix.job.target }}
+          cargo install cargo-ndk --version ${{ env.CARGO_NDK_VERSION }} --locked
+          case ${{ matrix.job.target }} in
+            aarch64-linux-android)
+            ./flutter/ndk_arm64.sh
+            mkdir -p ./flutter/android/app/src/main/jniLibs/arm64-v8a
+            cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/arm64-v8a/librustdesk.so
+            ;;
+            armv7-linux-androideabi)
+              ./flutter/ndk_arm.sh
+              mkdir -p ./flutter/android/app/src/main/jniLibs/armeabi-v7a
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/armeabi-v7a/librustdesk.so
+            ;;
+            x86_64-linux-android)
+              ./flutter/ndk_x64.sh
+              mkdir -p ./flutter/android/app/src/main/jniLibs/x86_64
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/x86_64/librustdesk.so
+            ;;
+            i686-linux-android)
+              ./flutter/ndk_x86.sh
+              mkdir -p ./flutter/android/app/src/main/jniLibs/x86
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/x86/librustdesk.so
+            ;;
+          esac
+
+      - name: Upload Rustdesk library to Artifacts
+        uses: actions/upload-artifact@master
+        with:
+          name: librustdesk.so.${{ matrix.job.target }}
+          path: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
+
+      - name: icons
+        if: ${{ env.has_icon == 'true' }}
+        continue-on-error: true
+        run: |
+          mv ./flutter/assets/icon.svg ./flutter/assets/icon.svg.bak
+          convert ./res/icon.png ./flutter/assets/icon.svg
+          convert ./res/128x128.png -resize 200% ./flutter/assets/128x128@2x.png || true
+          cp ./flutter/assets/icon.svg ./res/scalable.svg
+
+      - name: Build rustdesk
+        shell: bash
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: |
+          export PATH=/usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH
+          # Increase Gradle JVM memory for CI builds
+          sed -i "s/org.gradle.jvmargs=-Xmx1024M/org.gradle.jvmargs=-Xmx2g/g" ./flutter/android/gradle.properties
+          # temporary use debug sign config
+          sed -i "s/signingConfigs.release/signingConfigs.debug/g" ./flutter/android/app/build.gradle
+          case ${{ matrix.job.target }} in
+            aarch64-linux-android)
+            mkdir -p ./flutter/android/app/src/main/jniLibs/arm64-v8a
+            cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so ./flutter/android/app/src/main/jniLibs/arm64-v8a/
+            cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/arm64-v8a/librustdesk.so
+            echo -n "${{ env.custom }}" | cat > ./flutter/assets/custom_.txt
+            #sed -i '/^    - assets\//a\    - assets/custom_.txt' ./flutter/pubspec.yaml
+            # build flutter
+            pushd flutter
+            flutter build apk "--${{ matrix.job.reltype }}" --target-platform android-arm64 --split-per-abi
+            mv build/app/outputs/flutter-apk/app-arm64-v8a-${{ matrix.job.reltype }}.apk ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk
+            ;;
+            armv7-linux-androideabi)
+              mkdir -p ./flutter/android/app/src/main/jniLibs/armeabi-v7a
+              cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/arm-linux-androideabi/libc++_shared.so ./flutter/android/app/src/main/jniLibs/armeabi-v7a/
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/armeabi-v7a/librustdesk.so
+              echo -n "${{ env.custom }}" | cat > ./flutter/assets/custom_.txt
+              #sed -i '/^    - assets\//a\    - assets/custom_.txt' ./flutter/pubspec.yaml
+              # build flutter
+              pushd flutter
+              flutter build apk "--${{ matrix.job.reltype }}" --target-platform android-arm --split-per-abi
+              mv build/app/outputs/flutter-apk/app-armeabi-v7a-${{ matrix.job.reltype }}.apk ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk
+            ;;
+            x86_64-linux-android)
+              mkdir -p ./flutter/android/app/src/main/jniLibs/x86_64
+              cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so ./flutter/android/app/src/main/jniLibs/x86_64/
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/x86_64/librustdesk.so
+              echo -n "${{ env.custom }}" | cat > ./flutter/assets/custom_.txt
+              #sed -i '/^    - assets\//a\    - assets/custom_.txt' ./flutter/pubspec.yaml
+              # build flutter
+              pushd flutter
+              flutter build apk "--${{ matrix.job.reltype }}" --target-platform android-x64 --split-per-abi
+              mv build/app/outputs/flutter-apk/app-x86_64-${{ matrix.job.reltype }}.apk ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk
+            ;;
+            i686-linux-android)
+              mkdir -p ./flutter/android/app/src/main/jniLibs/x86
+              cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/i686-linux-android/libc++_shared.so ./flutter/android/app/src/main/jniLibs/x86/
+              cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/x86/librustdesk.so
+              echo -n "${{ env.custom }}" | cat > ./flutter/assets/custom_.txt
+              #sed -i '/^    - assets\//a\    - assets/custom_.txt' ./flutter/pubspec.yaml
+              # build flutter
+              pushd flutter
+              flutter build apk "--${{ matrix.job.reltype }}" --target-platform android-x86 --split-per-abi
+              mv build/app/outputs/flutter-apk/app-x86-${{ matrix.job.reltype }}.apk ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk
+            ;;
+          esac
+          popd
+          mkdir -p signed-apk; pushd signed-apk
+          mv ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk ./${{ env.filename }}-${{ matrix.job.arch }}.apk
+          popd
+      
+      - name: Check Android signing configuration
+        id: signcheck
+        shell: bash
+        env:
+          KS_IN: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          PASS_IN: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_IN" ] || [ -z "$PASS_IN" ]; then
+            echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD yok: deneme imzali APK uretilecek, sabit linke yuklenmeyecek."
+            echo "sign_enabled=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          {
+            echo "KS_B64=$KS_IN"
+            echo "KS_ALIAS=dosbil"
+            echo "KS_STORE_PASS=$PASS_IN"
+            echo "KS_KEY_PASS=$PASS_IN"
+          } >> "$GITHUB_ENV"
+          echo "sign_enabled=true" >> "$GITHUB_OUTPUT"
+
+      - uses: r0adkll/sign-android-release@v1
+        name: Sign app APK
+        if: steps.signcheck.outputs.sign_enabled == 'true'
+        id: sign-rustdesk
+        with:
+          releaseDirectory: ./signed-apk
+          signingKeyBase64: ${{ env.KS_B64 }}
+          alias: ${{ env.KS_ALIAS }}
+          keyStorePassword: ${{ env.KS_STORE_PASS }}
+          keyPassword: ${{ env.KS_KEY_PASS }}
+        env:
+          # override default build-tools version (29.0.3) -- optional
+          # 30.0.2 no longer ships on ubuntu-24.04 runners (34.0.0 does);
+          # a missing build-tools dir made the sign step fail silently
+          BUILD_TOOLS_VERSION: "34.0.0"
+
+      - name: Prefer signed APK when available
+        shell: bash
+        run: |
+          # sign-android-release writes *-signed.apk next to the input but the
+          # send steps below use the plain name: promote the signed file so the
+          # server always receives the best available signature (release key
+          # when present, debug fallback otherwise). Server-side names unchanged.
+          plain="./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}.apk"
+          signed="./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}-signed.apk"
+          if [ -f "$signed" ]; then
+            # Prove which certificate ended up in the APK instead of trusting
+            # the step above: this is what a user compares with their keystore.
+            apksigner_bin=$(command -v apksigner || true)
+            [ -n "$apksigner_bin" ] || apksigner_bin="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+            if [ -x "$apksigner_bin" ]; then
+              "$apksigner_bin" verify --print-certs "$signed"
+            else
+              echo "::warning::apksigner not found, skipping signature verification"
+            fi
+            mv "$signed" "$plain"
+            echo "Using release-signed APK: $plain"
+          elif [ "${{ steps.signcheck.outputs.sign_enabled }}" = "true" ]; then
+            echo "::error::An Android signing key is configured but no signed APK was produced (see the 'Sign app APK' step)."
+            exit 1
+          else
+            echo "No signing key configured, keeping debug-signed APK: $plain"
+          fi
+          ls -l ./signed-apk/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.filename }}-android-${{ matrix.job.arch }}
+          path: ./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: ${{ inputs.release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ env.VERSION }}-${{ github.run_number }}
+          name: ${{ env.filename }} Android ${{ env.VERSION }} (#${{ github.run_number }})
+          body: "RustDesk ${{ env.VERSION }} tabanli ozel Android istemci (arm64). Sunucu: ${{ env.server }}"
+          files: ./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}.apk
+
+      - name: Publish APK to public download repo (sabit link)
+        if: ${{ inputs.release && steps.signcheck.outputs.sign_enabled == 'true' && env.RELEASE_TOKEN != '' && matrix.job.arch == 'aarch64' }}
+        shell: bash
+        run: cp "./signed-apk/${{ env.filename }}-${{ matrix.job.arch }}.apk" ./signed-apk/DosbilDestek.apk
+
+      - name: Upload APK to public repo
+        if: ${{ inputs.release && steps.signcheck.outputs.sign_enabled == 'true' && env.RELEASE_TOKEN != '' && matrix.job.arch == 'aarch64' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: onselozden/Dosbil-Destek-Indir
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: guncel
+          name: Dosbil Uzaktan Destek (guncel)
+          make_latest: true
+          overwrite_files: true
+          files: ./signed-apk/DosbilDestek.apk

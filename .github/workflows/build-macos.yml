@@ -1,0 +1,437 @@
+name: macOS Derle
+run-name: Dosbil Uzaktan Destek - macOS
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: RustDesk surumu (bos = ayarlardaki; latest = en son)
+        required: false
+        default: ''
+        type: string
+      app_version:
+        description: Ozel uygulama surumu (istege bagli)
+        required: false
+        default: ''
+        type: string
+      release:
+        description: Releases sayfasina da yukle
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: write
+env:
+  SCITER_RUST_VERSIon: '1.75'
+  RUST_VERSIon: '1.75'
+  CARGO_NDK_VERSION: 3.1.2
+  SCITER_ARMV7_CMAKE_VERSION: 3.29.7
+  SCITER_NASM_DEBVERSION: 2.15.05-1
+  LLVM_VERSION: 15.0.6
+  FLUTTER_VERSION: 3.24.5
+  ANDROID_FLUTTER_VERSION: 3.24.5
+  FLUTTER_ELINUX_VERSION: 3.16.9
+  VCPKG_BINARY_SOURCES: clear
+  VCPKG_COMMIT_ID: 120deac3062162151622ca4860575a33844ba10b
+  ARMV7_VCPKG_COMMIT_ID: 6f29f12e82a8293156836ad81cc9bf5af41fe836
+  NDK_VERSION: r28c
+  ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+  MACOS_P12_BASE64: ${{ secrets.MACOS_P12_BASE64 }}
+  UPLOAD_ARTIFACT: 'true'
+  SIGN_BASE_URL: ${{ secrets.SIGN_BASE_URL }}
+  RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+  PUBLIC_REPO: onselozden/Dosbil-Destek-Indir
+  MAC_RUST_VERSION: '1.81'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+    - uses: actions/checkout@v7
+    - id: v
+      shell: bash
+      run: "V=\"${{ inputs.version }}\"\nif [ -z \"$V\" ]; then V=$(python3 -c \"import json;print(json.load(open('config/ayarlar.json')).get('version','1.4.5'))\"); fi\nif [ -z \"$V\" ] || [ \"$V\" = \"latest\" ]; then\n  V=$(git ls-remote --tags https://github.com/rustdesk/rustdesk\
+        \ | grep -oE 'refs/tags/[0-9]+\\.[0-9]+\\.[0-9]+$' | sed 's|refs/tags/||' | sort -V | tail -1)\n  echo \"En son RustDesk surumu: $V\"\nfi\necho \"version=$V\" >> \"$GITHUB_OUTPUT\"\necho \"RustDesk surumu: $V\"\n"
+  generate-bridge:
+    needs: prepare
+    uses: ./.github/workflows/bridge.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+  build-macos:
+    name: Build macOS
+    needs:
+    - prepare
+    - generate-bridge
+    runs-on: ${{ matrix.job.os }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+    - name: Load config
+      uses: ./.github/actions/load-config
+    - name: Copy repo files aside
+      shell: bash
+      run: 'mkdir -p "$RUNNER_TEMP/dosbil"
+
+        cp -r .github/patches assets printer-adapter installer "$RUNNER_TEMP/dosbil/"
+
+        '
+    - name: GNU sed
+      run: 'brew install gnu-sed
+
+        echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+
+        '
+    - name: Checkout source code
+      if: ${{ env.VERSION != 'master' }}
+      uses: actions/checkout@v7
+      with:
+        repository: rustdesk/rustdesk
+        ref: refs/tags/${{ env.VERSION }}
+        submodules: recursive
+    - name: Checkout source code
+      if: ${{ env.VERSION == 'master' }}
+      uses: actions/checkout@v7
+      with:
+        repository: rustdesk/rustdesk
+        submodules: recursive
+    - name: RustDesk surumunun kendi ayarlarini al
+      shell: bash
+      run: "python3 - <<'PYEOF'\nimport os, re\nkeys = ['FLUTTER_VERSION', 'VCPKG_COMMIT_ID', 'MAC_RUST_VERSION']\ntxt = open(\".github/workflows/flutter-build.yml\", encoding=\"utf-8\").read()\nm = re.search(r\"^env:\\n((?:[ \\t]+.*\\n|\\s*\\n)+)\", txt,\
+        \ re.M)\nout = []\nif m:\n    for line in m.group(1).splitlines():\n        mm = re.match(r'\\s+([A-Z_]+):\\s*\"?([^\"#\\s]+)\"?', line)\n        if mm and mm.group(1) in keys:\n            out.append(f\"{mm.group(1)}={mm.group(2)}\")\nprint(\"\
+        \\n\".join(out) or \"ayar bulunamadi, varsayilanlar kullaniliyor\")\nwith open(os.environ[\"GITHUB_ENV\"], \"a\") as f:\n    for o in out: f.write(o + \"\\n\")\nPYEOF\n"
+    - name: Set custom app version
+      continue-on-error: true
+      if: ${{ inputs.app_version != '' }}
+      shell: bash
+      run: 'sed -i -e ''s|^version = ".*"|version = "${{ inputs.app_version }}"|'' ./Cargo.toml
+
+        sed -i ''/name = "rustdesk"/ {n; s/version = ".*"/version = "${{ inputs.app_version }}"/}'' ./Cargo.lock
+
+        grep ''^version = '' ./Cargo.toml
+
+        '
+    - name: Apply allow_custom_update patch
+      continue-on-error: true
+      if: ${{ env.update_public_key != '' }}
+      shell: bash
+      run: "cp \"${{ runner.temp }}/dosbil/patches/allow_custom_update.py\" allow_custom_update.py\npython3 allow_custom_update.py \\\n  --rustdesk-root . \\\n  --update-url \"${{ env.downloadLink}}/api/version/latest\" \\\n  --ed25519-public-key \"${{\
+        \ env.update_public_key }}\"\n"
+    - name: Restore bridge files
+      uses: actions/download-artifact@master
+      with:
+        name: bridge-artifact
+        path: ./
+    - name: change appname to custom
+      if: env.appname != 'rustdesk'
+      continue-on-error: true
+      shell: bash
+      run: '# ./Cargo.toml
+
+        sed -i -e ''s|description = "RustDesk Remote Desktop"|description = "${{ env.appname }}"|'' ./Cargo.toml
+
+        sed -i -e ''s|ProductName = "RustDesk"|ProductName = "${{ env.appname }}"|'' ./Cargo.toml
+
+        sed -i -e ''s|FileDescription = "RustDesk Remote Desktop"|FileDescription = "${{ env.appname }}"|'' ./Cargo.toml
+
+        sed -i -e ''s|OriginalFilename = "rustdesk.exe"|OriginalFilename = "${{ env.appname }}.exe"|'' ./Cargo.toml
+
+        # ./libs/portable/Cargo.toml
+
+        sed -i -e ''s|description = "RustDesk Remote Desktop"|description = "${{ env.appname }}"|'' ./libs/portable/Cargo.toml
+
+        sed -i -e ''s|ProductName = "RustDesk"|ProductName = "${{ env.appname }}"|'' ./libs/portable/Cargo.toml
+
+        sed -i -e ''s|FileDescription = "RustDesk Remote Desktop"|FileDescription = "${{ env.appname }}"|'' ./libs/portable/Cargo.toml
+
+        sed -i -e ''s|OriginalFilename = "rustdesk.exe"|OriginalFilename = "${{ env.appname }}.exe"|'' ./libs/portable/Cargo.toml
+
+        # ./libs/portable/src/main.rs
+
+        sed -i -e ''s|const APP_PREFIX: \&str = "rustdesk";|const APP_PREFIX: \&str = "${{ env.appname }}";|'' ./libs/portable/src/main.rs
+
+        # ./flutter/windows/runner/Runner.rc
+
+        sed -i -e ''s|"RustDesk Remote Desktop"|"${{ env.appname }}"|'' ./flutter/windows/runner/Runner.rc
+
+        sed -i -e ''s|VALUE "InternalName", "rustdesk" "\0"|VALUE "InternalName", "${{ env.appname }}" "\0"|'' ./flutter/windows/runner/Runner.rc
+
+        sed -i -e ''s|"rustdesk.exe"|"${{ env.appname }}"|'' ./flutter/windows/runner/Runner.rc
+
+        sed -i -e ''s|"RustDesk"|"${{ env.appname }}"|'' ./flutter/windows/runner/Runner.rc
+
+        # ./src/lang/en.rs
+
+        # The in-app "Powered by" link is removed at runtime through
+
+        # hide-powered-by-me=Y in custom_.txt (see generate_custom_client),
+
+        # so the powered_by_me translations are left alone.
+
+        find ./src/lang -name "*.rs" -exec sed -i -e ''s|RustDesk|${{ env.appname }}|'' {} \;
+
+        sed -i -e ''s|RustDesk|${{ env.appname }}|'' ./res/msi/Package/License.rtf
+
+        '
+    - name: change company name
+      if: env.compname != 'Purslane Ltd'
+      continue-on-error: true
+      shell: bash
+      run: "sed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./flutter/lib/desktop/pages/desktop_setting_page.dart\nsed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./res/msi/preprocess.py\nsed -i -e 's|r\"Purslane(?: Tech Pte\\\\.)?\
+        \ Ltd\"|\"${{ env.compname }}\"|' ./res/msi/preprocess.py\nsed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./flutter/windows/runner/Runner.rc\nsed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./Cargo.toml\nsed -i -e 's|Purslane\
+        \ Tech Pte. Ltd.|${{ env.compname }}|' ./libs/portable/Cargo.toml\nsed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./res/msi/Package/License.rtf\nsed -i -e 's|Purslane Tech Pte. Ltd.|${{ env.compname }}|' ./src/main.rs\nsed -i -e 's|Purslane\
+        \ Ltd|${{ env.compname }}|' ./flutter/lib/desktop/pages/desktop_setting_page.dart\nsed -i -e 's|PURSLANE|${{ env.compname }}|' ./res/msi/preprocess.py\nsed -i -e 's|Purslane Ltd|${{ env.compname }}|' ./res/msi/preprocess.py\nsed -i -e 's|Purslane\
+        \ Ltd|${{ env.compname }}|' ./flutter/windows/runner/Runner.rc\nsed -i -e 's|Purslane Ltd|${{ env.compname }}|' ./Cargo.toml\nsed -i -e 's|Purslane Ltd|${{ env.compname }}|' ./libs/portable/Cargo.toml\nsed -i -e 's|Purslane Ltd|${{ env.compname\
+        \ }}|' ./res/msi/Package/License.rtf\nsed -i -e 's|Purslane Ltd|${{ env.compname }}|' ./src/main.rs\n   \n"
+    - name: change url to custom
+      if: env.urlLink != 'https://rustdesk.com'
+      continue-on-error: true
+      shell: bash
+      run: 'sed -i -e ''s|Homepage: https://rustdesk.com|Homepage: ${{ env.urlLink }}|'' ./build.py
+
+        sed -i -e "s|launchUrl(Uri.parse(''https://rustdesk.com''));|launchUrl(Uri.parse(''${{ env.urlLink }}''));|" ./flutter/lib/common.dart
+
+        sed -i -e "s|launchUrlString(''https://rustdesk.com'');|launchUrlString(''${{ env.urlLink }}'');|" ./flutter/lib/desktop/pages/desktop_setting_page.dart
+
+        sed -i -e "s|launchUrlString(''https://rustdesk.com/privacy.html'')|launchUrlString(''${{ env.urlLink }}/privacy.html'')|" ./flutter/lib/desktop/pages/desktop_setting_page.dart
+
+        sed -i -e "s|const url = ''https://rustdesk.com/'';|const url = ''${{ env.urlLink }}'';|" ./flutter/lib/mobile/pages/settings_page.dart
+
+        sed -i -e "s|launchUrlString(''https://rustdesk.com/privacy.html'')|launchUrlString(''${{ env.urlLink }}/privacy.html'')|" ./flutter/lib/mobile/pages/settings_page.dart
+
+        sed -i -e "s|https://rustdesk.com/privacy.html|${{ env.urlLink }}/privacy.html|" ./flutter/lib/desktop/pages/install_page.dart
+
+        sed -i -e "s|rustdesk.com|${{ env.urlLink }}|" ./res/msi/Package/License.rtf
+
+        '
+    - name: change download link to custom
+      if: env.downloadLink != 'https://rustdesk.com/download'
+      continue-on-error: true
+      shell: bash
+      run: 'sed -i -e ''s|https://rustdesk.com/download|${{ env.downloadLink }}|'' ./flutter/lib/desktop/pages/desktop_home_page.dart
+
+        sed -i -e ''s|https://rustdesk.com/download|${{ env.downloadLink }}|'' ./flutter/lib/mobile/pages/connection_page.dart
+
+        sed -i -e ''s|https://rustdesk.com/download|${{ env.downloadLink }}|'' ./src/ui/index.tis
+
+        sed -i -e ''s|&download_url|"${{ env.downloadLink }}"|'' ./src/updater.rs
+
+        sed -i -e ''s|$downloadUrl/$downloadFile|${{ env.downloadLink }}|'' ./flutter/lib/desktop/widgets/update_progress.dart
+
+        '
+    - name: set server, serverPort, key, and apiserver
+      continue-on-error: true
+      shell: bash
+      env:
+        SERVER_DOMAIN: ${{ env.server }}
+        SERVER_PORT_INPUT: ${{ env.serverPort }}
+        SERVER_KEY: ${{ env.key }}
+        API_SERVER: ${{ env.apiServer }}
+      run: "# Pass secrets via bash env vars to avoid quoting issues\nif [ ! -f \"./libs/hbb_common/src/config.rs\" ]; then\n  echo \"Error: config.rs not found!\"\n  exit 1\nfi\nif [ ! -f \"./src/common.rs\" ]; then\n  echo \"Error: common.rs not found!\"\
+        \n  exit 1\nfi\n\n# Port must be a number; views.py defaults it to 21116\nif ! [[ \"$SERVER_PORT_INPUT\" =~ ^[0-9]+$ ]]; then\n  echo \"Error: serverPort must be a number, got: '$SERVER_PORT_INPUT'\"\n  exit 1\nfi\n\n# Derive the port block from\
+        \ the rendezvous port\n# (defaults 21116/21117/21118/21119)\nSERVER_PORT=$SERVER_PORT_INPUT\nRELAY_PORT=$((SERVER_PORT + 1))\nWS_RENDEZVOUS_PORT=$((RELAY_PORT + 1))\nWS_RELAY_PORT=$((WS_RENDEZVOUS_PORT + 1))\n\necho \"Setting server: $SERVER_DOMAIN\"\
+        \necho \"Setting ports: $SERVER_PORT, $RELAY_PORT, $WS_RENDEZVOUS_PORT, $WS_RELAY_PORT\"\n\nsed -i -e \"s|rs-ny.rustdesk.com|$SERVER_DOMAIN|\" ./libs/hbb_common/src/config.rs\n\n# Match on numeric value so the step is independent of defaults\n\
+        sed -i -e \"s|pub const RENDEZVOUS_PORT: i32 = [0-9][0-9]*;|pub const RENDEZVOUS_PORT: i32 = $SERVER_PORT;|\" ./libs/hbb_common/src/config.rs\nsed -i -e \"s|pub const RELAY_PORT: i32 = [0-9][0-9]*;|pub const RELAY_PORT: i32 = $RELAY_PORT;|\" ./libs/hbb_common/src/config.rs\n\
+        sed -i -e \"s|pub const WS_RENDEZVOUS_PORT: i32 = [0-9][0-9]*;|pub const WS_RENDEZVOUS_PORT: i32 = $WS_RENDEZVOUS_PORT;|\" ./libs/hbb_common/src/config.rs\nsed -i -e \"s|pub const WS_RELAY_PORT: i32 = [0-9][0-9]*;|pub const WS_RELAY_PORT: i32 =\
+        \ $WS_RELAY_PORT;|\" ./libs/hbb_common/src/config.rs\n\nsed -i -e \"s|OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=|$SERVER_KEY|\" ./libs/hbb_common/src/config.rs\nsed -i -e \"s|https://admin.rustdesk.com|$API_SERVER|\" ./src/common.rs\n\necho \"\
+        === Verification ===\"\ngrep -nE \"RENDEZVOUS_PORT|RELAY_PORT|WS_\" ./libs/hbb_common/src/config.rs\n# ./flutter/pubspec.yaml\n#sed -i '/intl:/a \\ \\ archive: ^3.6.1' ./flutter/pubspec.yaml\n"
+    - name: allow custom.txt
+      uses: nick-fields/retry@v4
+      with:
+        timeout_minutes: 5
+        max_attempts: 3
+        retry_wait_seconds: 15
+        shell: pwsh
+        command: 'Copy-Item "${{ runner.temp }}/dosbil/patches/allowCustom.py" allowCustom.py
+
+          python allowCustom.py
+
+          Copy-Item "${{ runner.temp }}/dosbil/patches/forcePresetPassword.py" forcePresetPassword.py
+
+          python forcePresetPassword.py
+
+          # Remove Setup Server Tip
+
+          Copy-Item "${{ runner.temp }}/dosbil/patches/removeSetupServerTip.diff" removeSetupServerTip.diff
+
+          git apply removeSetupServerTip.diff
+
+          '
+    - name: apply theme colors
+      shell: pwsh
+      run: 'Copy-Item "${{ runner.temp }}/dosbil/patches/themeColors.py" themeColors.py
+
+        python themeColors.py
+
+        '
+    - name: fix connection delay
+      continue-on-error: true
+      if: ${{ env.delayFix == 'true' }}
+      shell: bash
+      run: '# Skip the optional secure_tcp handshake to the rendezvous server.
+
+        # The open-source rustdesk-server never sends KeyExchange, so when an
+
+        # access_token is set (third-party API login) the client waits for
+
+        # READ_TIMEOUT and fails with:
+
+        # "Failed to secure tcp: deadline has elapsed: Please try later(0)".
+
+        # Matches DVForge''s delay fix. Safe on 1.4.x-1.5.x/master: the only
+
+        # !key.is_empty() occurrences in client.rs are the two secure_tcp gates.
+
+        sed -i -e ''s|!key.is_empty()|false|'' ./src/client.rs
+
+        grep -n "key.is_empty()" ./src/client.rs || true
+
+        '
+    - name: use X for offline display instead of orange circle
+      if: env.xOffline == 'true'
+      uses: nick-fields/retry@v4
+      with:
+        timeout_minutes: 5
+        max_attempts: 3
+        retry_wait_seconds: 15
+        shell: pwsh
+        command: 'Copy-Item "${{ runner.temp }}/dosbil/patches/xoffline.py" xoffline.py
+
+          python xoffline.py
+
+          '
+    - name: removeNewVersionNotif
+      continue-on-error: true
+      if: env.removeNewVersionNotif == 'true'
+      shell: bash
+      run: 'sed -i -e ''s|updateUrl.isNotEmpty|false|'' ./flutter/lib/desktop/pages/desktop_home_page.dart
+
+        #sed -i ''/let (request, url) =/,/Ok(())/{/Ok(())/!d}'' ./src/common.rs
+
+        '
+    - name: macOS uygulama adi ve ikonu
+      shell: bash
+      run: "APP=\"${{ env.appname }}\"\nsed -i -e \"s|^PRODUCT_NAME = .*|PRODUCT_NAME = $APP|\" ./flutter/macos/Runner/Configs/AppInfo.xcconfig\nsed -i -e \"s|^PRODUCT_BUNDLE_IDENTIFIER = .*|PRODUCT_BUNDLE_IDENTIFIER = ${{ env.androidappid }}|\" ./flutter/macos/Runner/Configs/AppInfo.xcconfig\n\
+        sed -i -e \"s|RustDesk.app|$APP.app|g\" ./build.py\ngrep -n \"PRODUCT_\" ./flutter/macos/Runner/Configs/AppInfo.xcconfig\nICON=\"${{ runner.temp }}/dosbil/assets/icon.png\"\nif [ -f \"$ICON\" ]; then\n  mkdir -p icon.iconset\n  for s in 16 32 128\
+        \ 256 512; do\n    sips -z $s $s \"$ICON\" --out icon.iconset/icon_${s}x${s}.png >/dev/null\n    d=$((s*2)); sips -z $d $d \"$ICON\" --out icon.iconset/icon_${s}x${s}@2x.png >/dev/null\n  done\n  iconutil -c icns icon.iconset -o ./flutter/macos/Runner/AppIcon.icns\n\
+        \  cp \"$ICON\" ./res/icon.png || true\nfi\n"
+    - name: Install build runtime
+      run: "brew install llvm create-dmg\n# pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner\nif command -v pkg-config &>/dev/null; then\n    echo \"pkg-config is already installed\"\nelse\n\
+        \    brew install pkg-config\nfi\n"
+    - name: Install NASM
+      run: '# Install NASM 2.16.x from official release.
+
+        # Do NOT use `brew install nasm` which installs NASM 3.x.
+
+        # NASM 3.x is a complete rewrite with incompatible CLI options and removed features.
+
+        # aom and other multimedia libraries require NASM 2.x for x86/x86_64 assembly.
+
+        wget https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+
+        echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
+
+        unzip nasm-2.16.03-macosx.zip
+
+        sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
+
+        nasm --version
+
+        '
+    - name: Install flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+    - name: Patch flutter
+      if: ${{ matrix.job.arch == 'x86_64' }}
+      run: "cd $(dirname $(dirname $(which flutter)))\nif [[ \"3.24.5\" == ${{env.FLUTTER_VERSION}} ]]; then\n  git apply ${{ github.workspace }}/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff\nfi\n"
+    - name: Workaround for flutter issue
+      shell: bash
+      run: 'cd "$(dirname "$(which flutter)")"
+
+        # https://github.com/flutter/flutter/issues/133533
+
+        sed -i -e ''s/_setFramesEnabledState(false);/\/\/_setFramesEnabledState(false);/g'' ../packages/flutter/lib/src/scheduler/binding.dart
+
+        grep -n ''_setFramesEnabledState(false);'' ../packages/flutter/lib/src/scheduler/binding.dart
+
+        '
+    - name: Get Flutter packages (lockfile enforced)
+      working-directory: flutter
+      run: 'flutter pub get --enforce-lockfile || flutter pub get
+
+        '
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
+      with:
+        toolchain: ${{ env.MAC_RUST_VERSION }}
+        targets: ${{ matrix.job.target }}
+        components: rustfmt
+    - name: Setup vcpkg with Github Actions binary cache
+      uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2
+      with:
+        vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+    - name: Install vcpkg dependencies
+      env:
+        VCPKG_BINARY_SOURCES: clear
+      run: "if ! $VCPKG_ROOT/vcpkg \\\n  install \\\n  --x-install-root=\"$VCPKG_ROOT/installed\"; then\n  find \"${VCPKG_ROOT}/\" -name \"*.log\" | while read -r _1; do\n    echo \"$_1:\"\n    echo \"======\"\n    cat \"$_1\"\n    echo \"======\"\n  \
+        \  echo \"\"\n  done\n  exit 1\nfi\nhead -n 100 \"${VCPKG_ROOT}/buildtrees/ffmpeg/build-${{ matrix.job.vcpkg-triplet }}-rel-out.log\" || true\n"
+    - name: Build rustdesk
+      run: "if [ \"${{ matrix.job.target }}\" = \"aarch64-apple-darwin\" ]; then\n  MIN_MACOS_VERSION=\"12.3\"\n  sed -i -e \"s/MACOSX_DEPLOYMENT_TARGET\\=[0-9]*.[0-9]*/MACOSX_DEPLOYMENT_TARGET=${MIN_MACOS_VERSION}/\" build.py\n  sed -i -e \"s/platform\
+        \ :osx, '.*'/platform :osx, '${MIN_MACOS_VERSION}'/\" flutter/macos/Podfile\n  sed -i -e \"s/osx_minimum_system_version = \\\"[0-9]*.[0-9]*\\\"/osx_minimum_system_version = \\\"${MIN_MACOS_VERSION}\\\"/\" Cargo.toml\n  sed -i -e \"s/MACOSX_DEPLOYMENT_TARGET\
+        \ = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = ${MIN_MACOS_VERSION};/\" flutter/macos/Runner.xcodeproj/project.pbxproj\n  echo \"MACOSX_DEPLOYMENT_TARGET=${MIN_MACOS_VERSION}\" >> \"$GITHUB_ENV\"\nfi\n./build.py --flutter --hwcodec --unix-file-copy-paste\
+        \ ${{ matrix.job.extra-build-args }}\n"
+    - name: custom ayarlari ekle, imzala, dmg yap
+      shell: bash
+      run: 'APP="${{ env.appname }}"
+
+        BUNDLE="./flutter/build/macos/Build/Products/Release/$APP.app"
+
+        ls -la ./flutter/build/macos/Build/Products/Release/
+
+        echo -n "${{ env.custom }}" > "$BUNDLE/Contents/Resources/custom_.txt"
+
+        /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Dosbil Uzaktan Destek" "$BUNDLE/Contents/Info.plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Dosbil Uzaktan Destek" "$BUNDLE/Contents/Info.plist"
+
+        codesign --force --deep -s - "$BUNDLE"
+
+        CREATE_DMG="$(readlink -f "$(command -v create-dmg)")"
+
+        sed -i -e ''s/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/'' "$CREATE_DMG"
+
+        mkdir -p SignOutput
+
+        create-dmg --volname "Dosbil Uzaktan Destek" --icon "$APP.app" 200 190 --hide-extension "$APP.app" --window-size 800 400 --app-drop-link 600 185 "SignOutput/DosbilDestek-macOS.dmg" "$BUNDLE"
+
+        ls -la SignOutput
+
+        '
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: macos-dmg
+        path: SignOutput/DosbilDestek-macOS.dmg
+        if-no-files-found: error
+    - name: Publish to public download repo (sabit link)
+      if: ${{ inputs.release && env.RELEASE_TOKEN != '' }}
+      uses: softprops/action-gh-release@v2
+      with:
+        repository: ${{ env.PUBLIC_REPO }}
+        token: ${{ secrets.RELEASE_TOKEN }}
+        tag_name: guncel
+        name: Dosbil Uzaktan Destek (guncel)
+        make_latest: true
+        overwrite_files: true
+        files: SignOutput/DosbilDestek-macOS.dmg
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+        - target: x86_64-apple-darwin
+          os: macos-26-intel
+          extra-build-args: ''
+          extra-cargo-features: ''
+          arch: x86_64
+          vcpkg-triplet: x64-osx

@@ -1,0 +1,10 @@
+name: 'Ayarlari yukle'
+description: 'config/ayarlar.json dosyasini ortam degiskenlerine cevirir'
+runs:
+  using: "composite"
+  steps:
+    - name: Ayarlari yukle
+      shell: bash
+      env:
+        PYTHONUTF8: "1"
+      run: python3 "$GITHUB_WORKSPACE/scripts/load_config.py" "$GITHUB_WORKSPACE/config/ayarlar.json"

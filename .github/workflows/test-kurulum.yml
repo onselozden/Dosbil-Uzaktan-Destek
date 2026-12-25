@@ -1,0 +1,36 @@
+name: Kurulum test
+'on':
+  workflow_dispatch: null
+jobs:
+  t:
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - shell: bash
+      run: mkdir -p "$RUNNER_TEMP/dosbil" && cp -r installer "$RUNNER_TEMP/dosbil/"
+        && mkdir -p SignOutput && cp /c/Windows/System32/notepad.exe SignOutput/Dosbil_Uzaktan_Destek.exe
+    - name: Build silent installer
+      shell: pwsh
+      run: "Remove-Item -Recurse -Force kurulum_src -ErrorAction SilentlyContinue\n\
+        Copy-Item -Recurse (Join-Path $env:RUNNER_TEMP \"dosbil\\installer\") kurulum_src\n\
+        Get-ChildItem -Recurse kurulum_src | Select-Object FullName\n$src = (Resolve-Path\
+        \ kurulum_src).Path\n$csc = \"$env:WINDIR\\Microsoft.NET\\Framework64\\v4.0.30319\\\
+        csc.exe\"\n$cargs = @(\n  \"/nologo\", \"/target:winexe\", \"/platform:x64\"\
+        , \"/optimize+\",\n  \"/out:SignOutput\\DosbilDestek-Kurulum.exe\",\n  \"\
+        /win32manifest:$src\\app.manifest\",\n  \"/r:System.Windows.Forms.dll\", \"\
+        /r:System.Core.dll\",\n  \"/resource:SignOutput\\Dosbil_Uzaktan_Destek.exe,client.exe\"\
+        \n)\nif (Test-Path res\\icon.ico) { $cargs += \"/win32icon:res\\icon.ico\"\
+        \ }\n$cargs += \"$src\\Kurulum.cs\"\n& $csc @cargs\nif ($LASTEXITCODE -ne\
+        \ 0) { throw \"csc hata verdi\" }\nGet-Item \"./SignOutput/DosbilDestek-Kurulum.exe\"\
+        \ | Select-Object Name, Length\n\n# 32 bit: installer/x86 klasorune konan\
+        \ hazir 32 bit istemciyi sar\n$x86 = Get-ChildItem \"$src\\x86\\*.exe\" -ErrorAction\
+        \ SilentlyContinue | Select-Object -First 1\nif ($x86) {\n  $csc32 = \"$env:WINDIR\\\
+        Microsoft.NET\\Framework\\v4.0.30319\\csc.exe\"\n  $c32 = @(\n    \"/nologo\"\
+        , \"/target:winexe\", \"/platform:x86\", \"/optimize+\",\n    \"/out:SignOutput\\\
+        DosbilDestek-Kurulum-32bit.exe\",\n    \"/win32manifest:$src\\app.manifest\"\
+        ,\n    \"/r:System.Windows.Forms.dll\", \"/r:System.Core.dll\",\n    \"/resource:$($x86.FullName),client.exe\"\
+        \n  )\n  if (Test-Path res\\icon.ico) { $c32 += \"/win32icon:res\\icon.ico\"\
+        \ }\n  $c32 += \"$src\\Kurulum.cs\"\n  & $csc32 @c32\n  if ($LASTEXITCODE\
+        \ -ne 0) { throw \"csc 32 bit hata verdi\" }\n  Get-Item \"./SignOutput/DosbilDestek-Kurulum-32bit.exe\"\
+        \ | Select-Object Name, Length\n} else {\n  Write-Host \"32 bit istemci yok\
+        \ (installer/x86), atlandi\"\n}\n"
