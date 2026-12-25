@@ -1,0 +1,50 @@
+name: Musteri linkini onceki surume al
+run-name: Windows 64 bit link -> ${{ inputs.surum }}
+on:
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: 'Bu depodaki surum etiketi, ornek windows-1.5.5-3'
+        required: true
+        type: string
+      sha256:
+        description: 'DosbilDestek-Kurulum.exe icin beklenen SHA-256'
+        required: true
+        type: string
+      surum:
+        description: 'Ornek 1.5.5.0'
+        required: true
+        type: string
+      derleme:
+        description: 'O surumun run id degeri'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  geri:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          T: ${{ inputs.etiket }}
+          H: ${{ inputs.sha256 }}
+          S: ${{ inputs.surum }}
+          D: ${{ inputs.derleme }}
+        run: |
+          [[ "$S" =~ ^[0-9]+(\.[0-9]+){3}$ && "$D" =~ ^[0-9]+$ && "$H" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::gecersiz deger"; exit 1; }
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -p DosbilDestek-Kurulum.exe
+          echo "$H  DosbilDestek-Kurulum.exe" | sha256sum -c
+          printf '{"surum": "%s", "derleme": %s}' "$S" "$D" > surum-win64.json
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: onselozden/Dosbil-Destek-Indir
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: guncel
+          name: Dosbil Uzaktan Destek (guncel)
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            DosbilDestek-Kurulum.exe
+            surum-win64.json
