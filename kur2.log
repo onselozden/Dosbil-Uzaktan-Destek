@@ -1,0 +1,596 @@
+﻿2026-12-25 23:29:58.347   Log opened. (Time zone: UTC+00:00)
+2026-12-25 23:29:58.347   Setup version: Inno Setup version 6.7.1
+2026-12-25 23:29:58.347   Original Setup EXE: D:\a\Dosbil-Uzaktan-Destek\Dosbil-Uzaktan-Destek\cikti\DosbilDestek-Kurulum.exe
+2026-12-25 23:29:58.347   Setup command line: /SL5="$7020A,26778445,1140736,D:\a\Dosbil-Uzaktan-Destek\Dosbil-Uzaktan-Destek\cikti\DosbilDestek-Kurulum.exe" /LOG=kur2.log
+2026-12-25 23:29:58.347   Windows version: 10.0.26100
+2026-12-25 23:29:58.347   Windows architecture: x64 (64-bit)
+2026-12-25 23:29:58.347   Machine types supported by system: x86 x64
+2026-12-25 23:29:58.347   User privileges: Administrative
+2026-12-25 23:29:58.351   Administrative install mode: Yes
+2026-12-25 23:29:58.352   Install mode root key: HKEY_LOCAL_MACHINE
+2026-12-25 23:29:58.352   64-bit install mode: Yes
+2026-12-25 23:29:58.352   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-25 23:29:58.353   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp
+2026-12-25 23:29:58.354   -- DLL function import --
+2026-12-25 23:29:58.354   Function and DLL name: SetTimer@user32.dll
+2026-12-25 23:29:58.354   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-25 23:29:58.354   Successfully imported the DLL function. Delay loaded? No
+2026-12-25 23:29:58.354   -- DLL function import --
+2026-12-25 23:29:58.354   Function and DLL name: KillTimer@user32.dll
+2026-12-25 23:29:58.354   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-25 23:29:58.354   Successfully imported the DLL function. Delay loaded? No
+2026-12-25 23:29:58.417   Extracting temporary file: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\logo-100.bmp
+2026-12-25 23:29:58.477   Starting the installation process.
+2026-12-25 23:29:58.479   -- File entry --
+2026-12-25 23:29:58.479   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\custom_.txt
+2026-12-25 23:29:58.481   Time stamp of our file: 2026-12-25 23:20:58.000
+2026-12-25 23:29:58.481   Installing the file.
+2026-12-25 23:29:58.481   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil
+2026-12-25 23:29:58.493   Successfully installed the file.
+2026-12-25 23:29:58.493   -- File entry --
+2026-12-25 23:29:58.493   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\desktop_drop_plugin.dll
+2026-12-25 23:29:58.494   Time stamp of our file: 2026-12-25 23:19:50.000
+2026-12-25 23:29:58.494   Installing the file.
+2026-12-25 23:29:58.508   Successfully installed the file.
+2026-12-25 23:29:58.508   -- File entry --
+2026-12-25 23:29:58.508   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\desktop_multi_window_plugin.dll
+2026-12-25 23:29:58.510   Time stamp of our file: 2026-12-25 23:20:16.000
+2026-12-25 23:29:58.510   Installing the file.
+2026-12-25 23:29:58.520   Successfully installed the file.
+2026-12-25 23:29:58.520   -- File entry --
+2026-12-25 23:29:58.520   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\Dosbil.exe
+2026-12-25 23:29:58.522   Time stamp of our file: 2026-12-25 23:20:44.000
+2026-12-25 23:29:58.522   Installing the file.
+2026-12-25 23:29:58.546   Successfully installed the file.
+2026-12-25 23:29:58.546   -- File entry --
+2026-12-25 23:29:58.546   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\dylib_virtual_display.dll
+2026-12-25 23:29:58.546   Time stamp of our file: 2026-12-25 23:12:08.000
+2026-12-25 23:29:58.546   Installing the file.
+2026-12-25 23:29:58.558   Successfully installed the file.
+2026-12-25 23:29:58.558   -- File entry --
+2026-12-25 23:29:58.559   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\file_selector_windows_plugin.dll
+2026-12-25 23:29:58.559   Time stamp of our file: 2026-12-25 23:20:22.000
+2026-12-25 23:29:58.559   Installing the file.
+2026-12-25 23:29:58.566   Successfully installed the file.
+2026-12-25 23:29:58.567   -- File entry --
+2026-12-25 23:29:58.567   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\flutter_custom_cursor_plugin.dll
+2026-12-25 23:29:58.567   Time stamp of our file: 2026-12-25 23:20:24.000
+2026-12-25 23:29:58.567   Installing the file.
+2026-12-25 23:29:58.574   Successfully installed the file.
+2026-12-25 23:29:58.574   -- File entry --
+2026-12-25 23:29:58.574   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\flutter_gpu_texture_renderer_plugin.dll
+2026-12-25 23:29:58.574   Time stamp of our file: 2026-12-25 23:20:28.000
+2026-12-25 23:29:58.574   Installing the file.
+2026-12-25 23:29:58.582   Successfully installed the file.
+2026-12-25 23:29:58.582   -- File entry --
+2026-12-25 23:29:58.582   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\flutter_windows.dll
+2026-12-25 23:29:58.582   Time stamp of our file: 2024-12-01 03:39:54.000
+2026-12-25 23:29:58.582   Installing the file.
+2026-12-25 23:29:59.180   Successfully installed the file.
+2026-12-25 23:29:59.183   -- File entry --
+2026-12-25 23:29:59.183   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\librustdesk.dll
+2026-12-25 23:29:59.183   Time stamp of our file: 2026-12-25 23:18:34.000
+2026-12-25 23:29:59.183   Installing the file.
+2026-12-25 23:30:00.399   Successfully installed the file.
+2026-12-25 23:30:00.400   -- File entry --
+2026-12-25 23:30:00.400   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\printer_driver_adapter.dll
+2026-12-25 23:30:00.400   Time stamp of our file: 2026-12-25 23:20:48.000
+2026-12-25 23:30:00.400   Installing the file.
+2026-12-25 23:30:00.410   Successfully installed the file.
+2026-12-25 23:30:00.410   -- File entry --
+2026-12-25 23:30:00.410   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\screen_retriever_plugin.dll
+2026-12-25 23:30:00.411   Time stamp of our file: 2026-12-25 23:20:32.000
+2026-12-25 23:30:00.411   Installing the file.
+2026-12-25 23:30:00.427   Successfully installed the file.
+2026-12-25 23:30:00.427   -- File entry --
+2026-12-25 23:30:00.427   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\texture_rgba_renderer_plugin.dll
+2026-12-25 23:30:00.427   Time stamp of our file: 2026-12-25 23:19:58.000
+2026-12-25 23:30:00.427   Installing the file.
+2026-12-25 23:30:00.436   Successfully installed the file.
+2026-12-25 23:30:00.436   -- File entry --
+2026-12-25 23:30:00.436   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\uni_links_desktop_plugin.dll
+2026-12-25 23:30:00.436   Time stamp of our file: 2026-12-25 23:20:34.000
+2026-12-25 23:30:00.436   Installing the file.
+2026-12-25 23:30:00.447   Successfully installed the file.
+2026-12-25 23:30:00.447   -- File entry --
+2026-12-25 23:30:00.447   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\url_launcher_windows_plugin.dll
+2026-12-25 23:30:00.447   Time stamp of our file: 2026-12-25 23:20:04.000
+2026-12-25 23:30:00.447   Installing the file.
+2026-12-25 23:30:00.455   Successfully installed the file.
+2026-12-25 23:30:00.455   -- File entry --
+2026-12-25 23:30:00.455   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\WindowInjection.dll
+2026-12-25 23:30:00.457   Time stamp of our file: 2026-12-25 23:20:52.000
+2026-12-25 23:30:00.457   Installing the file.
+2026-12-25 23:30:00.477   Successfully installed the file.
+2026-12-25 23:30:00.477   -- File entry --
+2026-12-25 23:30:00.477   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\window_manager_plugin.dll
+2026-12-25 23:30:00.477   Time stamp of our file: 2026-12-25 23:20:38.000
+2026-12-25 23:30:00.477   Installing the file.
+2026-12-25 23:30:00.492   Successfully installed the file.
+2026-12-25 23:30:00.492   -- File entry --
+2026-12-25 23:30:00.492   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\window_size_plugin.dll
+2026-12-25 23:30:00.492   Time stamp of our file: 2026-12-25 23:20:06.000
+2026-12-25 23:30:00.492   Installing the file.
+2026-12-25 23:30:00.507   Successfully installed the file.
+2026-12-25 23:30:00.507   -- File entry --
+2026-12-25 23:30:00.507   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\app.so
+2026-12-25 23:30:00.507   Time stamp of our file: 2026-12-25 23:19:42.000
+2026-12-25 23:30:00.507   Installing the file.
+2026-12-25 23:30:00.507   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data
+2026-12-25 23:30:00.933   Successfully installed the file.
+2026-12-25 23:30:00.933   -- File entry --
+2026-12-25 23:30:00.933   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\icudtl.dat
+2026-12-25 23:30:00.933   Time stamp of our file: 2024-11-13 17:13:36.000
+2026-12-25 23:30:00.933   Installing the file.
+2026-12-25 23:30:00.969   Successfully installed the file.
+2026-12-25 23:30:00.969   -- File entry --
+2026-12-25 23:30:00.971   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\AssetManifest.bin
+2026-12-25 23:30:00.971   Time stamp of our file: 2026-12-25 23:19:44.000
+2026-12-25 23:30:00.971   Installing the file.
+2026-12-25 23:30:00.971   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets
+2026-12-25 23:30:00.971   Successfully installed the file.
+2026-12-25 23:30:00.971   -- File entry --
+2026-12-25 23:30:00.971   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\AssetManifest.json
+2026-12-25 23:30:00.971   Time stamp of our file: 2026-12-25 23:19:44.000
+2026-12-25 23:30:00.971   Installing the file.
+2026-12-25 23:30:00.973   Successfully installed the file.
+2026-12-25 23:30:00.973   -- File entry --
+2026-12-25 23:30:00.973   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\FontManifest.json
+2026-12-25 23:30:00.973   Time stamp of our file: 2026-12-25 23:19:44.000
+2026-12-25 23:30:00.973   Installing the file.
+2026-12-25 23:30:00.975   Successfully installed the file.
+2026-12-25 23:30:00.975   -- File entry --
+2026-12-25 23:30:00.975   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\NOTICES.Z
+2026-12-25 23:30:00.975   Time stamp of our file: 2026-12-25 23:19:44.000
+2026-12-25 23:30:00.975   Installing the file.
+2026-12-25 23:30:00.985   Successfully installed the file.
+2026-12-25 23:30:00.985   -- File entry --
+2026-12-25 23:30:00.985   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\actions.svg
+2026-12-25 23:30:00.985   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.985   Installing the file.
+2026-12-25 23:30:00.987   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets
+2026-12-25 23:30:00.987   Successfully installed the file.
+2026-12-25 23:30:00.987   -- File entry --
+2026-12-25 23:30:00.987   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\actions_mobile.svg
+2026-12-25 23:30:00.987   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.987   Installing the file.
+2026-12-25 23:30:00.987   Successfully installed the file.
+2026-12-25 23:30:00.989   -- File entry --
+2026-12-25 23:30:00.989   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\address_book.ttf
+2026-12-25 23:30:00.989   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.989   Installing the file.
+2026-12-25 23:30:00.989   Successfully installed the file.
+2026-12-25 23:30:00.989   -- File entry --
+2026-12-25 23:30:00.989   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\android.svg
+2026-12-25 23:30:00.989   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.989   Installing the file.
+2026-12-25 23:30:00.993   Successfully installed the file.
+2026-12-25 23:30:00.993   -- File entry --
+2026-12-25 23:30:00.993   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\arrow.svg
+2026-12-25 23:30:00.993   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.993   Installing the file.
+2026-12-25 23:30:00.993   Successfully installed the file.
+2026-12-25 23:30:00.993   -- File entry --
+2026-12-25 23:30:00.995   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-apple.svg
+2026-12-25 23:30:00.995   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.995   Installing the file.
+2026-12-25 23:30:00.995   Successfully installed the file.
+2026-12-25 23:30:00.995   -- File entry --
+2026-12-25 23:30:00.995   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-auth0.svg
+2026-12-25 23:30:00.995   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.995   Installing the file.
+2026-12-25 23:30:00.997   Successfully installed the file.
+2026-12-25 23:30:00.997   -- File entry --
+2026-12-25 23:30:00.997   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-default.svg
+2026-12-25 23:30:00.997   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.997   Installing the file.
+2026-12-25 23:30:00.997   Successfully installed the file.
+2026-12-25 23:30:00.997   -- File entry --
+2026-12-25 23:30:00.997   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-facebook.svg
+2026-12-25 23:30:00.997   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.997   Installing the file.
+2026-12-25 23:30:00.999   Successfully installed the file.
+2026-12-25 23:30:00.999   -- File entry --
+2026-12-25 23:30:00.999   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-github.svg
+2026-12-25 23:30:00.999   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.999   Installing the file.
+2026-12-25 23:30:00.999   Successfully installed the file.
+2026-12-25 23:30:00.999   -- File entry --
+2026-12-25 23:30:00.999   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-gitlab.svg
+2026-12-25 23:30:00.999   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:00.999   Installing the file.
+2026-12-25 23:30:01.001   Successfully installed the file.
+2026-12-25 23:30:01.001   -- File entry --
+2026-12-25 23:30:01.001   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-google.svg
+2026-12-25 23:30:01.001   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.001   Installing the file.
+2026-12-25 23:30:01.001   Successfully installed the file.
+2026-12-25 23:30:01.001   -- File entry --
+2026-12-25 23:30:01.001   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-microsoft.svg
+2026-12-25 23:30:01.001   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.001   Installing the file.
+2026-12-25 23:30:01.003   Successfully installed the file.
+2026-12-25 23:30:01.003   -- File entry --
+2026-12-25 23:30:01.003   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\auth-okta.svg
+2026-12-25 23:30:01.003   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.003   Installing the file.
+2026-12-25 23:30:01.003   Successfully installed the file.
+2026-12-25 23:30:01.003   -- File entry --
+2026-12-25 23:30:01.003   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\call_end.svg
+2026-12-25 23:30:01.005   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.005   Installing the file.
+2026-12-25 23:30:01.005   Successfully installed the file.
+2026-12-25 23:30:01.005   -- File entry --
+2026-12-25 23:30:01.005   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\call_wait.svg
+2026-12-25 23:30:01.005   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.005   Installing the file.
+2026-12-25 23:30:01.005   Successfully installed the file.
+2026-12-25 23:30:01.005   -- File entry --
+2026-12-25 23:30:01.005   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\chat.svg
+2026-12-25 23:30:01.007   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.007   Installing the file.
+2026-12-25 23:30:01.007   Successfully installed the file.
+2026-12-25 23:30:01.007   -- File entry --
+2026-12-25 23:30:01.007   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\chat2.svg
+2026-12-25 23:30:01.007   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.007   Installing the file.
+2026-12-25 23:30:01.007   Successfully installed the file.
+2026-12-25 23:30:01.009   -- File entry --
+2026-12-25 23:30:01.009   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\checkbox-outline.svg
+2026-12-25 23:30:01.009   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.009   Installing the file.
+2026-12-25 23:30:01.009   Successfully installed the file.
+2026-12-25 23:30:01.009   -- File entry --
+2026-12-25 23:30:01.009   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\chevron_up_chevron_down.svg
+2026-12-25 23:30:01.009   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.011   Installing the file.
+2026-12-25 23:30:01.015   Successfully installed the file.
+2026-12-25 23:30:01.015   -- File entry --
+2026-12-25 23:30:01.015   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\close.svg
+2026-12-25 23:30:01.015   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.015   Installing the file.
+2026-12-25 23:30:01.343   Successfully installed the file.
+2026-12-25 23:30:01.343   -- File entry --
+2026-12-25 23:30:01.343   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\device_group.ttf
+2026-12-25 23:30:01.343   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.343   Installing the file.
+2026-12-25 23:30:01.345   Successfully installed the file.
+2026-12-25 23:30:01.345   -- File entry --
+2026-12-25 23:30:01.345   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\display.svg
+2026-12-25 23:30:01.345   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.345   Installing the file.
+2026-12-25 23:30:01.345   Successfully installed the file.
+2026-12-25 23:30:01.345   -- File entry --
+2026-12-25 23:30:01.345   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\display_switcher.svg
+2026-12-25 23:30:01.345   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.345   Installing the file.
+2026-12-25 23:30:01.347   Successfully installed the file.
+2026-12-25 23:30:01.347   -- File entry --
+2026-12-25 23:30:01.347   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\dots.svg
+2026-12-25 23:30:01.348   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.348   Installing the file.
+2026-12-25 23:30:01.348   Successfully installed the file.
+2026-12-25 23:30:01.348   -- File entry --
+2026-12-25 23:30:01.348   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\file.svg
+2026-12-25 23:30:01.348   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.348   Installing the file.
+2026-12-25 23:30:01.349   Successfully installed the file.
+2026-12-25 23:30:01.349   -- File entry --
+2026-12-25 23:30:01.350   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\file_transfer.svg
+2026-12-25 23:30:01.350   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.350   Installing the file.
+2026-12-25 23:30:01.350   Successfully installed the file.
+2026-12-25 23:30:01.350   -- File entry --
+2026-12-25 23:30:01.350   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\folder.svg
+2026-12-25 23:30:01.350   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.351   Installing the file.
+2026-12-25 23:30:01.351   Successfully installed the file.
+2026-12-25 23:30:01.351   -- File entry --
+2026-12-25 23:30:01.352   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\folder_new.svg
+2026-12-25 23:30:01.352   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.352   Installing the file.
+2026-12-25 23:30:01.352   Successfully installed the file.
+2026-12-25 23:30:01.352   -- File entry --
+2026-12-25 23:30:01.352   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\fullscreen.svg
+2026-12-25 23:30:01.352   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.352   Installing the file.
+2026-12-25 23:30:01.353   Successfully installed the file.
+2026-12-25 23:30:01.353   -- File entry --
+2026-12-25 23:30:01.354   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\fullscreen_exit.svg
+2026-12-25 23:30:01.354   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.354   Installing the file.
+2026-12-25 23:30:01.354   Successfully installed the file.
+2026-12-25 23:30:01.354   -- File entry --
+2026-12-25 23:30:01.354   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\gestures.ttf
+2026-12-25 23:30:01.355   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.355   Installing the file.
+2026-12-25 23:30:01.356   Successfully installed the file.
+2026-12-25 23:30:01.356   -- File entry --
+2026-12-25 23:30:01.356   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\home.svg
+2026-12-25 23:30:01.356   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.356   Installing the file.
+2026-12-25 23:30:01.357   Successfully installed the file.
+2026-12-25 23:30:01.357   -- File entry --
+2026-12-25 23:30:01.359   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\icon.ico
+2026-12-25 23:30:01.359   Time stamp of our file: 2026-12-25 23:10:18.000
+2026-12-25 23:30:01.359   Installing the file.
+2026-12-25 23:30:01.373   Successfully installed the file.
+2026-12-25 23:30:01.373   -- File entry --
+2026-12-25 23:30:01.373   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\icon.png
+2026-12-25 23:30:01.373   Time stamp of our file: 2026-12-25 23:20:52.000
+2026-12-25 23:30:01.373   Installing the file.
+2026-12-25 23:30:01.375   Successfully installed the file.
+2026-12-25 23:30:01.375   -- File entry --
+2026-12-25 23:30:01.375   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\icon.svg
+2026-12-25 23:30:01.375   Time stamp of our file: 2026-12-25 23:20:52.000
+2026-12-25 23:30:01.375   Installing the file.
+2026-12-25 23:30:01.468   Successfully installed the file.
+2026-12-25 23:30:01.468   -- File entry --
+2026-12-25 23:30:01.470   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\icon.svg.bak
+2026-12-25 23:30:01.470   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.470   Installing the file.
+2026-12-25 23:30:01.470   Successfully installed the file.
+2026-12-25 23:30:01.470   -- File entry --
+2026-12-25 23:30:01.470   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\insecure.svg
+2026-12-25 23:30:01.470   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.470   Installing the file.
+2026-12-25 23:30:01.472   Successfully installed the file.
+2026-12-25 23:30:01.472   -- File entry --
+2026-12-25 23:30:01.472   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\insecure_relay.svg
+2026-12-25 23:30:01.472   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.472   Installing the file.
+2026-12-25 23:30:01.472   Successfully installed the file.
+2026-12-25 23:30:01.472   -- File entry --
+2026-12-25 23:30:01.472   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\kb_layout_iso.svg
+2026-12-25 23:30:01.472   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.472   Installing the file.
+2026-12-25 23:30:01.474   Successfully installed the file.
+2026-12-25 23:30:01.474   -- File entry --
+2026-12-25 23:30:01.474   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\kb_layout_not_iso.svg
+2026-12-25 23:30:01.474   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.474   Installing the file.
+2026-12-25 23:30:01.474   Successfully installed the file.
+2026-12-25 23:30:01.474   -- File entry --
+2026-12-25 23:30:01.474   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\keyboard_mouse.svg
+2026-12-25 23:30:01.474   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.476   Installing the file.
+2026-12-25 23:30:01.476   Successfully installed the file.
+2026-12-25 23:30:01.476   -- File entry --
+2026-12-25 23:30:01.476   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\linux.svg
+2026-12-25 23:30:01.476   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.476   Installing the file.
+2026-12-25 23:30:01.476   Successfully installed the file.
+2026-12-25 23:30:01.476   -- File entry --
+2026-12-25 23:30:01.478   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\logo.png
+2026-12-25 23:30:01.478   Time stamp of our file: 2026-12-25 23:04:48.000
+2026-12-25 23:30:01.478   Installing the file.
+2026-12-25 23:30:01.494   Successfully installed the file.
+2026-12-25 23:30:01.494   -- File entry --
+2026-12-25 23:30:01.494   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\mac.svg
+2026-12-25 23:30:01.496   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.496   Installing the file.
+2026-12-25 23:30:01.496   Successfully installed the file.
+2026-12-25 23:30:01.496   -- File entry --
+2026-12-25 23:30:01.496   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\message_24dp_5F6368.svg
+2026-12-25 23:30:01.496   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.496   Installing the file.
+2026-12-25 23:30:01.500   Successfully installed the file.
+2026-12-25 23:30:01.500   -- File entry --
+2026-12-25 23:30:01.500   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\more.ttf
+2026-12-25 23:30:01.500   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.500   Installing the file.
+2026-12-25 23:30:01.500   Successfully installed the file.
+2026-12-25 23:30:01.500   -- File entry --
+2026-12-25 23:30:01.500   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\peer_searchbar.ttf
+2026-12-25 23:30:01.502   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.502   Installing the file.
+2026-12-25 23:30:01.502   Successfully installed the file.
+2026-12-25 23:30:01.502   -- File entry --
+2026-12-25 23:30:01.502   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\pinned.svg
+2026-12-25 23:30:01.502   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.502   Installing the file.
+2026-12-25 23:30:01.502   Successfully installed the file.
+2026-12-25 23:30:01.502   -- File entry --
+2026-12-25 23:30:01.502   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\rec.svg
+2026-12-25 23:30:01.504   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.504   Installing the file.
+2026-12-25 23:30:01.504   Successfully installed the file.
+2026-12-25 23:30:01.504   -- File entry --
+2026-12-25 23:30:01.504   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\record_screen.svg
+2026-12-25 23:30:01.504   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.504   Installing the file.
+2026-12-25 23:30:01.504   Successfully installed the file.
+2026-12-25 23:30:01.504   -- File entry --
+2026-12-25 23:30:01.506   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\refresh.svg
+2026-12-25 23:30:01.506   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.506   Installing the file.
+2026-12-25 23:30:01.506   Successfully installed the file.
+2026-12-25 23:30:01.506   -- File entry --
+2026-12-25 23:30:01.506   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\scam.png
+2026-12-25 23:30:01.506   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.506   Installing the file.
+2026-12-25 23:30:01.556   Successfully installed the file.
+2026-12-25 23:30:01.556   -- File entry --
+2026-12-25 23:30:01.558   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\screen.svg
+2026-12-25 23:30:01.558   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.558   Installing the file.
+2026-12-25 23:30:01.558   Successfully installed the file.
+2026-12-25 23:30:01.558   -- File entry --
+2026-12-25 23:30:01.558   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\search.svg
+2026-12-25 23:30:01.558   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.558   Installing the file.
+2026-12-25 23:30:01.560   Successfully installed the file.
+2026-12-25 23:30:01.560   -- File entry --
+2026-12-25 23:30:01.560   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\secure.svg
+2026-12-25 23:30:01.560   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.560   Installing the file.
+2026-12-25 23:30:01.560   Successfully installed the file.
+2026-12-25 23:30:01.560   -- File entry --
+2026-12-25 23:30:01.560   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\secure_relay.svg
+2026-12-25 23:30:01.560   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.560   Installing the file.
+2026-12-25 23:30:01.562   Successfully installed the file.
+2026-12-25 23:30:01.562   -- File entry --
+2026-12-25 23:30:01.562   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\tabbar.ttf
+2026-12-25 23:30:01.562   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.562   Installing the file.
+2026-12-25 23:30:01.562   Successfully installed the file.
+2026-12-25 23:30:01.562   -- File entry --
+2026-12-25 23:30:01.562   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\transfer.svg
+2026-12-25 23:30:01.564   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.564   Installing the file.
+2026-12-25 23:30:01.564   Successfully installed the file.
+2026-12-25 23:30:01.564   -- File entry --
+2026-12-25 23:30:01.564   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\trash.svg
+2026-12-25 23:30:01.564   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.564   Installing the file.
+2026-12-25 23:30:01.566   Successfully installed the file.
+2026-12-25 23:30:01.566   -- File entry --
+2026-12-25 23:30:01.566   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\unpinned.svg
+2026-12-25 23:30:01.566   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.566   Installing the file.
+2026-12-25 23:30:01.568   Successfully installed the file.
+2026-12-25 23:30:01.568   -- File entry --
+2026-12-25 23:30:01.568   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\voice_call.svg
+2026-12-25 23:30:01.568   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.568   Installing the file.
+2026-12-25 23:30:01.570   Successfully installed the file.
+2026-12-25 23:30:01.570   -- File entry --
+2026-12-25 23:30:01.570   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\voice_call_waiting.svg
+2026-12-25 23:30:01.571   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.571   Installing the file.
+2026-12-25 23:30:01.571   Successfully installed the file.
+2026-12-25 23:30:01.571   -- File entry --
+2026-12-25 23:30:01.571   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\assets\win.svg
+2026-12-25 23:30:01.571   Time stamp of our file: 2026-12-25 23:04:52.000
+2026-12-25 23:30:01.571   Installing the file.
+2026-12-25 23:30:01.572   Successfully installed the file.
+2026-12-25 23:30:01.572   -- File entry --
+2026-12-25 23:30:01.572   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\fonts\MaterialIcons-Regular.otf
+2026-12-25 23:30:01.573   Time stamp of our file: 2024-11-13 17:13:34.000
+2026-12-25 23:30:01.573   Installing the file.
+2026-12-25 23:30:01.573   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\fonts
+2026-12-25 23:30:01.620   Successfully installed the file.
+2026-12-25 23:30:01.620   -- File entry --
+2026-12-25 23:30:01.620   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\dash_chat_2\assets\placeholder.png
+2026-12-25 23:30:01.620   Time stamp of our file: 2026-12-25 23:10:34.000
+2026-12-25 23:30:01.620   Installing the file.
+2026-12-25 23:30:01.620   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages
+2026-12-25 23:30:01.620   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\dash_chat_2
+2026-12-25 23:30:01.622   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\dash_chat_2\assets
+2026-12-25 23:30:01.622   Successfully installed the file.
+2026-12-25 23:30:01.622   -- File entry --
+2026-12-25 23:30:01.622   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\dash_chat_2\assets\profile_placeholder.png
+2026-12-25 23:30:01.622   Time stamp of our file: 2026-12-25 23:10:34.000
+2026-12-25 23:30:01.622   Installing the file.
+2026-12-25 23:30:01.626   Successfully installed the file.
+2026-12-25 23:30:01.626   -- File entry --
+2026-12-25 23:30:01.626   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\flex_color_picker\assets\opacity.png
+2026-12-25 23:30:01.626   Time stamp of our file: 2026-12-25 23:10:34.000
+2026-12-25 23:30:01.626   Installing the file.
+2026-12-25 23:30:01.626   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\flex_color_picker
+2026-12-25 23:30:01.627   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\flex_color_picker\assets
+2026-12-25 23:30:01.627   Successfully installed the file.
+2026-12-25 23:30:01.627   -- File entry --
+2026-12-25 23:30:01.627   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\wakelock_plus\assets\no_sleep.js
+2026-12-25 23:30:01.627   Time stamp of our file: 2026-12-25 23:10:36.000
+2026-12-25 23:30:01.627   Installing the file.
+2026-12-25 23:30:01.627   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\wakelock_plus
+2026-12-25 23:30:01.627   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\wakelock_plus\assets
+2026-12-25 23:30:01.629   Successfully installed the file.
+2026-12-25 23:30:01.629   -- File entry --
+2026-12-25 23:30:01.629   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager\images\ic_chrome_close.png
+2026-12-25 23:30:01.629   Time stamp of our file: 2026-12-25 23:10:32.000
+2026-12-25 23:30:01.629   Installing the file.
+2026-12-25 23:30:01.631   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager
+2026-12-25 23:30:01.633   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager\images
+2026-12-25 23:30:01.633   Successfully installed the file.
+2026-12-25 23:30:01.633   -- File entry --
+2026-12-25 23:30:01.633   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager\images\ic_chrome_maximize.png
+2026-12-25 23:30:01.633   Time stamp of our file: 2026-12-25 23:10:32.000
+2026-12-25 23:30:01.633   Installing the file.
+2026-12-25 23:30:01.635   Successfully installed the file.
+2026-12-25 23:30:01.635   -- File entry --
+2026-12-25 23:30:01.635   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager\images\ic_chrome_minimize.png
+2026-12-25 23:30:01.635   Time stamp of our file: 2026-12-25 23:10:32.000
+2026-12-25 23:30:01.635   Installing the file.
+2026-12-25 23:30:01.637   Successfully installed the file.
+2026-12-25 23:30:01.637   -- File entry --
+2026-12-25 23:30:01.637   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\packages\window_manager\images\ic_chrome_unmaximize.png
+2026-12-25 23:30:01.637   Time stamp of our file: 2026-12-25 23:10:32.000
+2026-12-25 23:30:01.637   Installing the file.
+2026-12-25 23:30:01.637   Successfully installed the file.
+2026-12-25 23:30:01.637   -- File entry --
+2026-12-25 23:30:01.637   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\shaders\ink_sparkle.frag
+2026-12-25 23:30:01.639   Time stamp of our file: 2026-12-25 23:19:44.000
+2026-12-25 23:30:01.639   Installing the file.
+2026-12-25 23:30:01.639   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\data\flutter_assets\shaders
+2026-12-25 23:30:01.639   Successfully installed the file.
+2026-12-25 23:30:01.639   -- File entry --
+2026-12-25 23:30:01.639   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\RustDeskPrinterDriver-manifest.ini
+2026-12-25 23:30:01.639   Time stamp of our file: 2025-07-26 17:47:50.000
+2026-12-25 23:30:01.639   Installing the file.
+2026-12-25 23:30:01.639   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers
+2026-12-25 23:30:01.639   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver
+2026-12-25 23:30:01.641   Successfully installed the file.
+2026-12-25 23:30:01.641   -- File entry --
+2026-12-25 23:30:01.641   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\rustdeskprinterdriver.cat
+2026-12-25 23:30:01.641   Time stamp of our file: 2025-07-26 17:59:44.000
+2026-12-25 23:30:01.641   Installing the file.
+2026-12-25 23:30:01.643   Successfully installed the file.
+2026-12-25 23:30:01.643   -- File entry --
+2026-12-25 23:30:01.643   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\RustDeskPrinterDriver.gpd
+2026-12-25 23:30:01.643   Time stamp of our file: 2025-07-26 17:47:50.000
+2026-12-25 23:30:01.643   Installing the file.
+2026-12-25 23:30:01.647   Successfully installed the file.
+2026-12-25 23:30:01.647   -- File entry --
+2026-12-25 23:30:01.647   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\RustDeskPrinterDriver.inf
+2026-12-25 23:30:01.647   Time stamp of our file: 2025-07-26 17:47:50.000
+2026-12-25 23:30:01.647   Installing the file.
+2026-12-25 23:30:01.649   Successfully installed the file.
+2026-12-25 23:30:01.649   -- File entry --
+2026-12-25 23:30:01.649   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\RustDeskPrinterDriverRenderFilter-PipelineConfig.xml
+2026-12-25 23:30:01.649   Time stamp of our file: 2025-07-26 17:47:50.000
+2026-12-25 23:30:01.649   Installing the file.
+2026-12-25 23:30:01.650   Successfully installed the file.
+2026-12-25 23:30:01.650   -- File entry --
+2026-12-25 23:30:01.650   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\drivers\RustDeskPrinterDriver\RustDeskPrinterDriverRenderFilter.dll
+2026-12-25 23:30:01.650   Time stamp of our file: 2025-07-26 17:59:44.000
+2026-12-25 23:30:01.650   Installing the file.
+2026-12-25 23:30:01.652   Successfully installed the file.
+2026-12-25 23:30:01.652   -- File entry --
+2026-12-25 23:30:01.652   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\idd_instructions.txt
+2026-12-25 23:30:01.652   Time stamp of our file: 2021-09-09 22:48:20.000
+2026-12-25 23:30:01.652   Installing the file.
+2026-12-25 23:30:01.653   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2
+2026-12-25 23:30:01.654   Successfully installed the file.
+2026-12-25 23:30:01.654   -- File entry --
+2026-12-25 23:30:01.654   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\License.txt
+2026-12-25 23:30:01.654   Time stamp of our file: 2021-09-09 22:24:42.000
+2026-12-25 23:30:01.654   Installing the file.
+2026-12-25 23:30:01.654   Successfully installed the file.
+2026-12-25 23:30:01.654   -- File entry --
+2026-12-25 23:30:01.655   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\usbmmidd.cat
+2026-12-25 23:30:01.655   Time stamp of our file: 2021-09-09 08:08:36.000
+2026-12-25 23:30:01.655   Installing the file.
+2026-12-25 23:30:01.658   Successfully installed the file.
+2026-12-25 23:30:01.658   -- File entry --
+2026-12-25 23:30:01.658   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\usbmmIdd.inf
+2026-12-25 23:30:01.658   Time stamp of our file: 2021-09-06 10:39:28.000
+2026-12-25 23:30:01.658   Installing the file.
+2026-12-25 23:30:01.659   Successfully installed the file.
+2026-12-25 23:30:01.659   -- File entry --
+2026-12-25 23:30:01.659   Dest filename: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\x64\usbmmIdd.dll
+2026-12-25 23:30:01.659   Time stamp of our file: 2021-09-09 08:08:38.000
+2026-12-25 23:30:01.659   Installing the file.
+2026-12-25 23:30:01.659   Creating directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp\dosbil\usbmmidd_v2\x64
+2026-12-25 23:30:01.663   Successfully installed the file.
+2026-12-25 23:30:01.663   Installation process succeeded.
+2026-12-25 23:30:01.703   {sys}\sc.exe stop Dosbil -> 1060
+2026-12-25 23:30:01.780   {sys}\taskkill.exe /F /IM Dosbil.exe -> 128
+2026-12-25 23:30:05.272   Tur 1 yeni surum yerinde: 1
+2026-12-25 23:30:05.311   {sys}\sc.exe query Dosbil -> 0
+2026-12-25 23:30:05.319   Need to restart Windows? No
+2026-12-25 23:30:05.329   Deinitializing Setup.
+2026-12-25 23:30:05.377   Failed to remove temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DA3JUQ15EN.tmp
+2026-12-25 23:30:05.379   Log closed.
