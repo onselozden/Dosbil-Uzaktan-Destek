@@ -1,0 +1,32 @@
+name: Deneme paketine link ver (musteri linkine dokunmaz)
+on:
+  workflow_dispatch:
+    inputs:
+      kosu:
+        description: 'paket-dene isinin run id degeri'
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: yeni-paket
+          path: p
+          run-id: ${{ inputs.kosu }}
+          github-token: ${{ github.token }}
+      - run: |
+          cd p; F=$(find . -name DosbilDestek-Kurulum.exe | head -1); sha256sum "$F"; cp "$F" "$GITHUB_WORKSPACE/DosbilDestek-Kurulum-Deneme.exe"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: deneme
+          name: Deneme paketi (musteriye vermeyin)
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: DosbilDestek-Kurulum-Deneme.exe
