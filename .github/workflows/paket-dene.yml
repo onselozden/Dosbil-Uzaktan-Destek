@@ -114,7 +114,13 @@ jobs:
           if ((Get-FileHash $h).Hash -ne $yeni) { throw 'eski exe kaldi' }
           if ((Get-Service Dosbil).Status -ne 'Running') { throw 'servis yok' }
           & $h --uninstall; Start-Sleep 15; Get-Process Dosbil -ErrorAction SilentlyContinue | Stop-Process -Force
-          $ok = Kur .\cikti\DosbilDestek-Kurulum.exe @('/LOG=kur2.log') 200; Start-Sleep 5; Durum '4) kaldirdiktan sonra kurulum'
+          # Hic kurulmamis bilgisayar gibi olsun: ilk acilis penceresi gorulsun
+          Remove-Item "$env:APPDATA\Dosbil" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item ekran-*.png -ErrorAction SilentlyContinue
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          $ok = Kur .\cikti\DosbilDestek-Kurulum.exe @('/LOG=kur2.log') 200; Start-Sleep 12; Ekran 'ekran-acilis.png'
+          Get-ChildItem "$env:PUBLIC\Desktop", "$env:USERPROFILE\Desktop" -Filter *osbil*.lnk | ForEach-Object { "kisayol: $($_.FullName)" }
+          Durum '4) kaldirdiktan sonra kurulum'
           if (-not $ok -or (Get-FileHash $h).Hash -ne $yeni -or (Get-Service Dosbil).Status -ne 'Running') { throw 'temiz kurulum olmadi' }
       - uses: actions/upload-artifact@v4
         if: always()
