@@ -3,3 +3,4 @@
 *.keystore
 signing/
 password.txt
+__pycache__/
