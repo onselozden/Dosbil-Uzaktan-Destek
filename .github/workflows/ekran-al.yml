@@ -1,0 +1,27 @@
+name: Deneme ekran goruntulerini dala koy
+on:
+  workflow_dispatch:
+    inputs:
+      kosu:
+        description: 'paket-dene run id'
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  ekran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: yeni-paket
+          path: /tmp/p
+          run-id: ${{ inputs.kosu }}
+          github-token: ${{ github.token }}
+      - run: |
+          git checkout --orphan ekran; git rm -rfq .
+          find /tmp/p -name '*.png' -exec cp {} . \;; cp /tmp/p/*.log . 2>/dev/null || true
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm ekran; git push -f origin ekran
