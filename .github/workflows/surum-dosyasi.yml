@@ -1,0 +1,41 @@
+name: Surum dosyasini degistir (Guncelle butonu denemesi)
+run-name: Surum dosyasi ${{ inputs.platform }} -> ${{ inputs.surum }}
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'win64, win32, macos, android'
+        required: true
+        type: choice
+        options: [win64, win32, macos, android]
+      surum:
+        description: 'Ornek: 1.5.5.1'
+        required: true
+        type: string
+      derleme:
+        description: 'Derleme numarasi (run id)'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  yaz:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          P: ${{ inputs.platform }}
+          S: ${{ inputs.surum }}
+          D: ${{ inputs.derleme }}
+        run: |
+          [[ "$S" =~ ^[0-9]+(\.[0-9]+){3}$ && "$D" =~ ^[0-9]+$ ]] || { echo "::error::gecersiz deger"; exit 1; }
+          printf '{"surum": "%s", "derleme": %s}' "$S" "$D" > "surum-$P.json"; cat "surum-$P.json"
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: onselozden/Dosbil-Destek-Indir
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: guncel
+          name: Dosbil Uzaktan Destek (guncel)
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: surum-${{ inputs.platform }}.json
