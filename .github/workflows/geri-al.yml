@@ -1,4 +1,4 @@
-name: Musteri linkini onceki surume al
+name: Musteri linkini degistir (64 bit)
 run-name: Windows 64 bit link -> ${{ inputs.surum }}
 on:
   workflow_dispatch:
@@ -19,6 +19,11 @@ on:
         description: 'O surumun run id degeri'
         required: true
         type: string
+      dosya:
+        description: 'Etiketteki dosya adi'
+        required: false
+        default: DosbilDestek-Kurulum.exe
+        type: string
 permissions:
   contents: read
 jobs:
@@ -31,9 +36,10 @@ jobs:
           H: ${{ inputs.sha256 }}
           S: ${{ inputs.surum }}
           D: ${{ inputs.derleme }}
+          F: ${{ inputs.dosya }}
         run: |
-          [[ "$S" =~ ^[0-9]+(\.[0-9]+){3}$ && "$D" =~ ^[0-9]+$ && "$H" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::gecersiz deger"; exit 1; }
-          gh release download "$T" -R "$GITHUB_REPOSITORY" -p DosbilDestek-Kurulum.exe
+          [[ "$F" =~ ^[A-Za-z0-9._-]+\.exe$ && "$S" =~ ^[0-9]+(\.[0-9]+){3}$ && "$D" =~ ^[0-9]+$ && "$H" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::gecersiz deger"; exit 1; }
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -p "$F" -O DosbilDestek-Kurulum.exe
           echo "$H  DosbilDestek-Kurulum.exe" | sha256sum -c
           printf '{"surum": "%s", "derleme": %s}' "$S" "$D" > surum-win64.json
       - uses: softprops/action-gh-release@v2
