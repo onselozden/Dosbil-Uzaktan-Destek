@@ -97,7 +97,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/dosbil"
-          cp -r .github/patches assets signing "$RUNNER_TEMP/dosbil/"
+          cp -r .github/patches assets "$RUNNER_TEMP/dosbil/"
 
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@main
