@@ -321,8 +321,19 @@ jobs:
         \ 256 512; do\n    sips -z $s $s \"$ICON\" --out icon.iconset/icon_${s}x${s}.png >/dev/null\n    d=$((s*2)); sips -z $d $d \"$ICON\" --out icon.iconset/icon_${s}x${s}@2x.png >/dev/null\n  done\n  iconutil -c icns icon.iconset -o ./flutter/macos/Runner/AppIcon.icns\n\
         \  cp \"$ICON\" ./res/icon.png || true\nfi\n"
     - name: Install build runtime
-      run: "brew install llvm create-dmg\n# pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner\nif command -v pkg-config &>/dev/null; then\n    echo \"pkg-config is already installed\"\nelse\n\
-        \    brew install pkg-config\nfi\n"
+      # Homebrew Intel Mac icin hazir llvm vermiyor, kaynaktan derlemek saatler suruyor.
+      # Derlemenin istedigi yalnizca libclang: makinedeki hazir olani kullan.
+      timeout-minutes: 15
+      shell: bash
+      run: |
+        brew install create-dmg
+        command -v pkg-config || brew install pkg-config
+        D=""
+        for d in "$(brew --prefix)"/opt/llvm*/lib "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" /Library/Developer/CommandLineTools/usr/lib; do
+          if [ -f "$d/libclang.dylib" ]; then D="$d"; break; fi
+        done
+        if [ -z "$D" ]; then echo "::error::libclang.dylib bulunamadi"; exit 1; fi
+        echo "LIBCLANG_PATH=$D" | tee -a "$GITHUB_ENV"
     - name: Install NASM
       run: '# Install NASM 2.16.x from official release.
 
