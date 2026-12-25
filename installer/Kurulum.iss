@@ -51,8 +51,8 @@ end;
 
 // --- Kucuk siyah pencere: ustte logo, altta ilerleme cubugu (renkler programin koyu temasi)
 const
-  RENK_ZEMIN = $1E1918;  // #18191E
-  RENK_YOL = $3D3533;    // #33353D
+  RENK_ZEMIN = $2B2524;  // #24252B
+  RENK_YOL = $4B423F;    // #3F424B
   RENK_DOLU = $FF7100;   // #0071FF
   RENK_YAZI = $D0C8C4;
 
