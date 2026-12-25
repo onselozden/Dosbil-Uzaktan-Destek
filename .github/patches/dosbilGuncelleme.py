@@ -105,7 +105,11 @@ const DOSBIL_SURUM_URL: &str = "{surum_url}";
          "if crate::is_custom_client()\n        || !(manually || config::Config::get_bool_option(keys::OPTION_ALLOW_AUTO_UPDATE))\n    {", 1)])
     degistir("flutter/lib/common.dart", [
         ("void checkUpdate() {\n  if (!isWeb) {\n    if (!bind.isCustomClient()) {\n",
-         "void checkUpdate() {\n  if (!isWeb) {\n    {\n", 1)])
+         "void checkUpdate() {\n  if (!isWeb) {\n    {\n", 1),
+        # Pencere kapatilinca program arka planda acik kalir: yalniz acilista degil, 30 dakikada bir de bak
+        ("      Timer(const Duration(seconds: 1), () async {\n        bind.mainGetSoftwareUpdateUrl();\n      });\n",
+         "      Timer(const Duration(seconds: 1), () async {\n        bind.mainGetSoftwareUpdateUrl();\n      });\n"
+         "      Timer.periodic(const Duration(minutes: 30), (_) async {\n        bind.mainGetSoftwareUpdateUrl();\n      });\n", 1)])
     degistir("flutter/lib/desktop/pages/desktop_home_page.dart", [
         ("    if (!bind.isCustomClient() &&\n        updateUrl.isNotEmpty &&\n        !isCardClosed &&\n        bind.mainUriPrefixSync().contains('rustdesk')) {\n",
          "    if (updateUrl.isNotEmpty && !isCardClosed) {\n", 1),
