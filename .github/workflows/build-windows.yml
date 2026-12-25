@@ -792,64 +792,6 @@ jobs:
         run: |
           mv ./SignOutput/rustdesk.msi "./SignOutput/${{ env.filename }}.msi" || echo "rustdesk"
 
-      - name: Build silent installer
-        shell: pwsh
-        run: |
-          Remove-Item -Recurse -Force kurulum_src -ErrorAction SilentlyContinue
-          Copy-Item -Recurse (Join-Path $env:RUNNER_TEMP "dosbil\installer") kurulum_src
-          Get-ChildItem -Recurse kurulum_src | Select-Object FullName
-          $src = (Resolve-Path kurulum_src).Path
-          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          $cargs = @(
-            "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-            "/out:SignOutput\${{ env.SETUP_NAME }}.exe",
-            "/win32manifest:$src\app.manifest",
-            "/r:System.Windows.Forms.dll", "/r:System.Core.dll",
-            "/resource:SignOutput\${{ env.filename }}.exe,client.exe"
-          )
-          if (Test-Path res\icon.ico) { $cargs += "/win32icon:res\icon.ico" }
-          $cargs += "$src\Kurulum.cs"
-          & $csc @cargs
-          if ($LASTEXITCODE -ne 0) { throw "csc hata verdi" }
-          Get-Item "./SignOutput/${{ env.SETUP_NAME }}.exe" | Select-Object Name, Length
-
-          # 32 bit: installer/x86 klasorune konan hazir 32 bit istemciyi sar
-          $x86 = Get-ChildItem "$src\x86\*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($x86) {
-            $csc32 = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-            $c32 = @(
-              "/nologo", "/target:winexe", "/platform:x86", "/optimize+",
-              "/out:SignOutput\${{ env.SETUP_NAME }}-32bit.exe",
-              "/win32manifest:$src\app.manifest",
-              "/r:System.Windows.Forms.dll", "/r:System.Core.dll",
-              "/resource:$($x86.FullName),client.exe"
-            )
-            if (Test-Path res\icon.ico) { $c32 += "/win32icon:res\icon.ico" }
-            $c32 += "$src\Kurulum.cs"
-            & $csc32 @c32
-            if ($LASTEXITCODE -ne 0) { throw "csc 32 bit hata verdi" }
-            Get-Item "./SignOutput/${{ env.SETUP_NAME }}-32bit.exe" | Select-Object Name, Length
-          } else {
-            Write-Host "32 bit istemci yok (installer/x86), atlandi"
-          }
-
-      - name: sign silent installer
-        continue-on-error: true
-        shell: bash
-        run: |
-          if [ ! -z "${{ secrets.SIGN_BASE_URL }}" ] && [ ! -z "${{ secrets.SIGN_API_KEY }}" ]; then
-            cd ./SignOutput
-            powershell -Command "Compress-Archive -Path ./${{ env.SETUP_NAME }}.exe -DestinationPath ./setup_unsigned.zip -Force"
-            curl -X POST -F "file=@./setup_unsigned.zip" \
-              -H "X-API-KEY: ${{ secrets.SIGN_API_KEY }}" \
-              -m 900 \
-              "${{ secrets.SIGN_BASE_URL }}/sign/" -o ./setup_signed.zip
-            powershell -Command "Expand-Archive -Path ./setup_signed.zip -DestinationPath . -Force"
-            rm -f ./setup_unsigned.zip ./setup_signed.zip
-          else
-            echo "Signing skipped"
-          fi
-
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -857,7 +799,6 @@ jobs:
           path: |
             ./SignOutput/${{ env.filename }}.exe
             ./SignOutput/${{ env.filename }}.msi
-            ./SignOutput/${{ env.SETUP_NAME }}*.exe
           if-no-files-found: error
 
       - name: Publish release
@@ -870,33 +811,4 @@ jobs:
           files: |
             ./SignOutput/${{ env.filename }}.exe
             ./SignOutput/${{ env.filename }}.msi
-            ./SignOutput/${{ env.SETUP_NAME }}*.exe
 
-      - name: Publish to public download repo (sabit link)
-        if: ${{ inputs.release && env.RELEASE_TOKEN != '' }}
-        uses: softprops/action-gh-release@v2
-        with:
-          repository: ${{ env.PUBLIC_REPO }}
-          token: ${{ secrets.RELEASE_TOKEN }}
-          tag_name: guncel
-          name: Dosbil Uzaktan Destek (guncel)
-          body: |
-            Windows 64 bit / 32 bit: cift tiklayin, sessiz kurulur, masaustune kisayol koyar ve acilir.
-            Android: DosbilDestek.apk
-          make_latest: true
-          overwrite_files: true
-          files: |
-            ./SignOutput/${{ env.SETUP_NAME }}*.exe
-
-      - name: Surum bilgisini yayinla (Guncelle butonu bunu okur)
-        if: ${{ inputs.release && env.RELEASE_TOKEN != '' }}
-        uses: softprops/action-gh-release@v2
-        with:
-          repository: ${{ env.PUBLIC_REPO }}
-          token: ${{ secrets.RELEASE_TOKEN }}
-          tag_name: guncel
-          name: Dosbil Uzaktan Destek (guncel)
-          make_latest: true
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          files: dosbil-surum/surum-win64.json
