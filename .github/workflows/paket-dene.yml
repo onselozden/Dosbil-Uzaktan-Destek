@@ -1,0 +1,86 @@
+name: Yeni kurulum paketi (deneme, yayinlamaz)
+on:
+  workflow_dispatch:
+    inputs:
+      kosu:
+        description: 'Windows derlemesinin run id degeri'
+        required: true
+        type: string
+      surum:
+        description: 'Ornek 1.5.5.1'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paket:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Dosbil_Uzaktan_Destek-windows
+          path: girdi
+          run-id: ${{ inputs.kosu }}
+          github-token: ${{ github.token }}
+      - name: Program dosyalarini msi icinden cikar
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse girdi | Select-Object FullName, Length | Format-Table -Auto
+          $msi = (Get-ChildItem girdi -Recurse -Filter *.msi | Select-Object -First 1).FullName
+          $p = Start-Process msiexec -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$pwd\acik`" /l*v msi.log" -Wait -PassThru
+          "msiexec: $($p.ExitCode)"
+          $exe = Get-ChildItem acik -Recurse -Filter Dosbil.exe | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem acik -Recurse | Select-Object FullName; Get-Content msi.log -Tail 30; throw "Dosbil.exe yok" }
+          "KAYNAK=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+          Get-ChildItem $exe.DirectoryName -Recurse | Select-Object FullName, Length | Format-Table -Auto
+      - name: Inno Setup ile paketle
+        shell: pwsh
+        env:
+          SURUM: ${{ inputs.surum }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Host }
+          $ico = (Get-ChildItem assets -Recurse -Filter *.ico | Select-Object -First 1).FullName
+          if (-not $ico) { $png = (Get-ChildItem assets -Recurse -Filter *icon*.png | Select-Object -First 1).FullName; $ico = "$pwd\icon.ico"; magick $png -define icon:auto-resize=256,64,48,32,16 $ico }
+          & $iscc "/DSurum=$env:SURUM" "/DKaynak=$env:KAYNAK" "/DIkon=$ico" "/DCikti=$pwd\cikti" "/DDosyaAdi=DosbilDestek-Kurulum" installer\Kurulum.iss
+          if ($LASTEXITCODE) { throw "iscc hata" }
+          Get-FileHash cikti\*.exe | Format-List
+      - name: Defender taramasi
+        shell: pwsh
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $mp = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & $mp -SignatureUpdate | Out-Host
+          Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion, AMRunningMode | Format-List
+          New-Item -ItemType Directory tara -Force | Out-Null
+          Copy-Item cikti\DosbilDestek-Kurulum.exe tara\yeni-inno.exe
+          gh release download windows-1.5.5-3 -R $env:GITHUB_REPOSITORY -p DosbilDestek-Kurulum.exe -O tara\eski-1.5.5.0.exe
+          gh release download windows-1.5.5-4 -R $env:GITHUB_REPOSITORY -p DosbilDestek-Kurulum.exe -O tara\eski-1.5.5.1.exe
+          foreach ($f in Get-ChildItem tara) { "=== $($f.Name)"; & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation | Out-Host; "cikis: $LASTEXITCODE" }
+          exit 0
+      - name: Kurmayi dene (once eski surum, sonra ustune yeni)
+        shell: pwsh
+        run: |
+          function Durum($b) { "--- $b"; Get-Item "$env:ProgramFiles\Dosbil\Dosbil.exe" -ErrorAction SilentlyContinue | Select-Object FullName, Length, LastWriteTime | Format-List; Get-Service Dosbil* -ErrorAction SilentlyContinue | Format-Table -Auto Name, Status, StartType; Get-ChildItem "$env:PUBLIC\Desktop", "$env:USERPROFILE\Desktop" -Filter *.lnk -ErrorAction SilentlyContinue | Select-Object FullName | Format-Table -Auto }
+          $p = Start-Process cikti\DosbilDestek-Kurulum.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=kur1.log' -PassThru
+          if (-not $p.WaitForExit(240000)) { "ZAMAN ASIMI"; Get-Content kur1.log -Tail 30; throw "kurulum bitmedi" }
+          "cikis $($p.ExitCode)"; Durum "temiz kurulum"
+          $ilk = Test-Path "$env:ProgramFiles\Dosbil\Dosbil.exe"
+          $p = Start-Process cikti\DosbilDestek-Kurulum.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=kur2.log' -PassThru
+          if (-not $p.WaitForExit(240000)) { "ZAMAN ASIMI"; Get-Content kur2.log -Tail 30; throw "ustune kurulum bitmedi" }
+          "cikis $($p.ExitCode)"; Durum "ustune kurulum"
+          if (-not $ilk -or -not (Test-Path "$env:ProgramFiles\Dosbil\Dosbil.exe")) { Get-Content kur1.log -Tail 40; throw "program kurulmadi" }
+          if (-not (Get-Service Dosbil* | Where-Object Status -eq Running)) { throw "servis calismiyor" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yeni-paket
+          path: |
+            cikti/*.exe
+            kur*.log
