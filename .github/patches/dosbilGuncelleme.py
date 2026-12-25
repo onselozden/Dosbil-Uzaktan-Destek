@@ -113,7 +113,7 @@ const DOSBIL_SURUM_URL: &str = "{surum_url}";
         # Ilk acilis (kayitli pencere boyutu yok): dar pencere, yalniz kimlik ve parola gorunur.
         # Kullanici genisletirse o boyut hatirlanir.
         ("        if (isWindows || isLinux) {\n          await windowManager.center();\n",
-         "        if (isWindows || isLinux) {\n          if (isWindows) {\n            await windowManager.setSize(const Size(201, 420));\n          }\n          await windowManager.center();\n", 1)])
+         "        if (isWindows || isLinux) {\n          if (isWindows) {\n            await windowManager.setSize(const Size(216, 428));\n          }\n          await windowManager.center();\n", 1)])
     degistir("flutter/lib/desktop/pages/desktop_home_page.dart", [
         ("    if (!bind.isCustomClient() &&\n        updateUrl.isNotEmpty &&\n        !isCardClosed &&\n        bind.mainUriPrefixSync().contains('rustdesk')) {\n",
          "    if (updateUrl.isNotEmpty && !isCardClosed) {\n", 1),
