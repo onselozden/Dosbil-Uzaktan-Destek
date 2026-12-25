@@ -30,6 +30,7 @@ jobs:
   geri:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - env:
           GH_TOKEN: ${{ github.token }}
           T: ${{ inputs.etiket }}
@@ -42,15 +43,9 @@ jobs:
           gh release download "$T" -R "$GITHUB_REPOSITORY" -p "$F" -O DosbilDestek-Kurulum.exe
           echo "$H  DosbilDestek-Kurulum.exe" | sha256sum -c
           printf '{"surum": "%s", "derleme": %s}' "$S" "$D" > surum-win64.json
-      - uses: softprops/action-gh-release@v2
-        with:
-          repository: onselozden/Dosbil-Destek-Indir
-          token: ${{ secrets.RELEASE_TOKEN }}
-          tag_name: guncel
-          name: Dosbil Uzaktan Destek (guncel)
-          make_latest: true
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          files: |
-            DosbilDestek-Kurulum.exe
-            surum-win64.json
+      # Once program, linkte dogrulaninca surum bilgisi: Guncelle butonu olmayan dosyaya gitmesin
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          bash .github/yayinla.sh DosbilDestek-Kurulum.exe DosbilDestek-Kurulum.exe
+          bash .github/yayinla.sh surum-win64.json surum-win64.json
