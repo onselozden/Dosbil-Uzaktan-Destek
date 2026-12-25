@@ -283,6 +283,10 @@ jobs:
         shell: bash
         run: python3 "$RUNNER_TEMP/dosbil/patches/dosbilGuncelleme.py" win64
 
+      - name: Yeniden baslatinca parolasiz geri baglan (dosbilGeriBaglan)
+        shell: bash
+        run: python3 "$RUNNER_TEMP/dosbil/patches/dosbilGeriBaglan.py"
+
       - name: change download link to custom
         if: env.downloadLink != 'https://rustdesk.com/download'
         continue-on-error: true
